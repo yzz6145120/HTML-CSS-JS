@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>波的叠加综合演示 · 驻波与相消干涉</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --card: #ffffff;
+    --ink: #1f2733;
+    --sub: #5b6675;
+    --line: #e3e8f0;
+    --c1: #2563d8;
+    --c2: #e8833a;
+    --cs: #179a6c;
+    --shadow: 0 2px 10px rgba(31, 39, 51, .08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header { padding: 22px 28px 14px; max-width: 1180px; margin: 0 auto; }
+  header h1 { font-size: 22px; font-weight: 700; }
+  header p { color: var(--sub); font-size: 14px; margin-top: 6px; }
+  .formula-bar {
+    margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px 22px;
+    font-size: 14px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow);
+  }
+  .formula-bar span { font-weight: 600; }
+  .fb1 { color: var(--c1); } .fb2 { color: var(--c2); } .fb3 { color: var(--cs); }
+
+  main {
+    max-width: 1180px; margin: 0 auto; padding: 10px 28px 30px;
+    display: grid; grid-template-columns: 290px 1fr; gap: 20px; align-items: start;
+  }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+  aside {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; box-shadow: var(--shadow); position: sticky; top: 16px;
+  }
+  aside h2 { font-size: 14px; font-weight: 700; margin-bottom: 14px; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 16px; }
+  .tabs button {
+    padding: 8px 4px; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; font-size: 12.5px; cursor: pointer; color: var(--sub);
+    white-space: nowrap;
+  }
+  .tabs button.active { background: var(--c1); color: #fff; border-color: var(--c1); }
+
+  .ctl { margin-bottom: 14px; }
+  .ctl label.row {
+    display: flex; justify-content: space-between; font-size: 13px;
+    color: var(--sub); margin-bottom: 6px;
+  }
+  .ctl label.row .val { color: var(--ink); font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--c1); }
+
+  .hint { font-size: 12px; color: var(--sub); margin-top: 4px; }
+
+  .amp-row, .mode-row, .frame-btns, .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+  button {
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
+    background: #fff; font-size: 13px; cursor: pointer; color: var(--ink);
+  }
+  button:disabled { opacity: .35; cursor: not-allowed; }
+  button:hover:not(:disabled) { filter: brightness(.96); }
+  .amp-row button, .mode-row button, .frame-btns button, .btn-row button { flex: 1; }
+  .amp-row .accent { background: var(--cs); color: #fff; border-color: var(--cs); font-weight: 600; }
+  .mode-row .active.cancel { background: #c0392b; color: #fff; border-color: #c0392b; }
+  .mode-row .active.build { background: var(--cs); color: #fff; border-color: var(--cs); }
+  .frame-btns .accent2 { background: #eef4ff; border-color: #c9dbfb; color: #1f4fae; font-weight: 600; }
+  .speed-row { display: flex; gap: 6px; margin-top: 8px; }
+  .speed-row button {
+    flex: 1; padding: 5px 2px; font-size: 12px; border-radius: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .speed-row button.active { background: var(--c1); color: #fff; border-color: var(--c1); font-weight: 600; }
+  .btn-row button.primary { background: var(--c1); color: #fff; border-color: var(--c1); font-weight: 600; }
+
+  .frame-box {
+    background: #f8fafd; border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 14px;
+  }
+  .frame-box .frame-btns { margin-top: 0; }
+  .frame-slider { margin-top: 10px; accent-color: var(--c1); }
+  .frame-info {
+    margin-top: 8px; font-size: 12px; color: var(--sub); text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .frame-info b { color: var(--ink); }
+
+  .checks { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 14px; }
+  .checks label { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+  .checks input { accent-color: var(--cs); }
+  .swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+  section.plots { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; font-size: 13px; margin-bottom: 10px; }
+  .panel-head .title { font-weight: 700; white-space: nowrap; }
+  .panel-head .eq { color: var(--sub); }
+  /* 三张波形图排得更紧凑 */
+  .charts { display: flex; flex-direction: column; gap: 8px; }
+  .chart-panel { padding: 10px 14px; }
+  .chart-panel .panel-head { margin-bottom: 6px; }
+  canvas {
+    width: 100%; height: 150px; display: block; border-radius: 8px;
+    background: #fbfcfe; border: 1px solid var(--line);
+    cursor: crosshair; touch-action: auto;
+  }
+  #cSum { height: 200px; }
+  .canvas-scroll { overflow-x: auto; overflow-y: hidden; border-radius: 8px; }
+  .canvas-scroll canvas { margin: 0 auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--sub); width: 100%; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .line { width: 20px; height: 3px; border-radius: 2px; display: inline-block; }
+  .legend .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+  /* 选点研究（探针） */
+  .probe-body { font-size: 13px; color: var(--sub); line-height: 1.7; font-variant-numeric: tabular-nums; }
+  .probe-grid { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+  .probe-item b { font-weight: 600; margin-right: 4px; }
+  .probe-note { margin-top: 4px; font-size: 12.5px; color: var(--sub); }
+  .probe-empty { color: var(--sub); }
+  .btn-clear-probe { margin-left: auto; padding: 4px 10px; font-size: 12px; border-radius: 8px; }
+
+  .notes {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; box-shadow: var(--shadow); font-size: 13.5px; color: var(--sub);
+  }
+  .notes h3 { font-size: 14px; color: var(--ink); margin-bottom: 8px; }
+  .notes ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+  .notes b { color: var(--ink); }
+
+  /* ============ 顶层视图切换：波的叠加 / 吸管笛调音 ============ */
+  .view-tabs {
+    display: inline-flex; gap: 4px; margin-bottom: 10px; background: #e7ecf5;
+    padding: 4px; border-radius: 12px;
+  }
+  .view-tabs button {
+    border: 1px solid transparent; background: transparent; padding: 6px 14px; border-radius: 9px;
+    font-size: 13px; color: var(--sub); cursor: pointer; font-weight: 600; white-space: nowrap;
+  }
+  .view-tabs button.active {
+    background: #fff; color: var(--c1); border-color: #fff;
+    box-shadow: 0 1px 4px rgba(31, 39, 51, .14);
+  }
+
+  /* ============ 吸管笛音准校准（嵌入视图，深色仪表盘） ============ */
+  #tunerView { max-width: 1180px; margin: 0 auto; padding: 0 28px 30px; }
+  #tunerView .t-shell {
+    --text: #e9effb; --dim: #8ea4c4; --line: rgba(126,164,214,.16);
+    --green: #34d399; --amber: #fbbf24; --blue: #60a5fa;
+    position: relative; display: flex; flex-direction: column; gap: 12px;
+    padding: 16px 20px 12px; border-radius: 20px; color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background:
+      radial-gradient(900px 620px at 12% -12%, rgba(56,120,200,.22), transparent 60%),
+      radial-gradient(820px 520px at 96% 0%, rgba(52,211,153,.10), transparent 55%),
+      #070d17;
+    -webkit-font-smoothing: antialiased;
+    box-shadow: 0 12px 34px rgba(7, 13, 23, .20);
+  }
+  #tunerView .top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 4px; }
+  #tunerView .top-right { display: flex; align-items: center; gap: 12px; margin-left: auto; flex: none; }
+  #tunerView .state-pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    background: rgba(255,255,255,.04); border: 1px solid var(--line); font-size: 13px; color: var(--dim); white-space: nowrap;
+  }
+  #tunerView .state-pill i { width: 8px; height: 8px; border-radius: 50%; background: #64748b; flex: none; }
+  #tunerView .state-pill.on { color: #a7f3d0; border-color: rgba(52,211,153,.34); background: rgba(52,211,153,.08); }
+  #tunerView .state-pill.on i { background: var(--green); box-shadow: 0 0 0 4px rgba(52,211,153,.16); animation: tPulse 1.8s infinite; }
+  @keyframes tPulse { 0%,100% { box-shadow: 0 0 0 3px rgba(52,211,153,.18); } 50% { box-shadow: 0 0 0 6px rgba(52,211,153,.04); } }
+  #tunerView .btn {
+    appearance: none; border: 1px solid transparent; border-radius: 999px; padding: 10px 22px;
+    font-size: 14.5px; font-weight: 650; letter-spacing: .5px; cursor: pointer; font-family: inherit;
+    transition: .15s; line-height: 1.2;
+    background: linear-gradient(180deg,#3fe0a8,#22b98a); color: #04231a; box-shadow: 0 6px 18px rgba(34,185,138,.28);
+  }
+  #tunerView .btn:hover { transform: translateY(-1px); filter: none; }
+  #tunerView .btn.stop { background: linear-gradient(180deg,#ff9b86,#f2644a); color: #2a0a04; box-shadow: 0 6px 18px rgba(242,100,74,.24); }
+
+  #tunerView .t-main { display: grid; grid-template-columns: minmax(0,1fr) 412px; gap: 14px; min-height: 0; }
+  #tunerView .card {
+    position: relative; border-radius: 20px; border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(24,39,62,.90), rgba(12,22,38,.94));
+    box-shadow: 0 20px 50px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  #tunerView .hero { display: flex; flex-direction: column; padding: 14px 18px 12px; gap: 8px; overflow: hidden; min-width: 0; }
+  #tunerView .hpill {
+    display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px;
+    background: rgba(255,255,255,.045); border: 1px solid var(--line); font-size: 12.5px; color: var(--dim); white-space: nowrap;
+  }
+  #tunerView .hpill b { color: var(--text); font-weight: 600; }
+  #tunerView .hpill .dot { width: 7px; height: 7px; border-radius: 50%; background: #5b6b85; flex: none; }
+  #tunerView .hpill.on { color: #a7f3d0; border-color: rgba(52,211,153,.32); }
+  #tunerView .hpill.on .dot { background: var(--green); box-shadow: 0 0 0 4px rgba(52,211,153,.14); }
+  #tunerView .hpill.wait .dot { background: var(--amber); box-shadow: 0 0 0 4px rgba(251,191,36,.13); }
+  #tunerView .gauge-box { height: 300px; display: grid; place-items: center; padding: 0; }
+  #tunerView .gauge-wrap { position: relative; flex: none; }
+  #tunerView #gauge { display: block; width: 100%; height: 100%; overflow: visible; }
+  #tunerView #gauge text { font-family: inherit; }
+  #tunerView .g-note { font-size: 72px; font-weight: 700; fill: #fff; letter-spacing: 2px; }
+  #tunerView .g-note.idle { fill: #43536b; }
+  #tunerView .g-sub { font-size: 19px; fill: #93a9c8; letter-spacing: .5px; }
+  #tunerView .g-cents { font-size: 31px; font-weight: 700; letter-spacing: .5px; }
+  #tunerView .g-scale { font-size: 13px; fill: #7d93b3; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  #tunerView .tip {
+    align-self: center; max-width: 100%; font-size: 13.5px; line-height: 1.35; color: #a9bbd6; text-align: center;
+    padding: 6px 16px; border-radius: 14px; background: rgba(96,165,250,.07); border: 1px solid rgba(96,165,250,.14); transition: .2s;
+  }
+  #tunerView .tip b { color: #fff; font-weight: 650; }
+  #tunerView .tip.warn { color: #fde68a; background: rgba(251,191,36,.08); border-color: rgba(251,191,36,.24); }
+  #tunerView .tip.err { color: #fecaca; background: rgba(248,113,113,.10); border-color: rgba(248,113,113,.28); }
+  #tunerView .hist-wrap { display: flex; flex-direction: column; gap: 6px; }
+  #tunerView .hist-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap;
+                          font-size: 12.5px; color: #a9bbd6; padding: 0 4px; }
+  #tunerView .hist-head .dim { color: #6f87a8; font-size: 11.5px; }
+  #tunerView #hist {
+    width: 100%; height: 146px; display: block; border-radius: 12px; cursor: default;
+    background: rgba(8,16,28,.55); border: 1px solid rgba(126,164,214,.10);
+  }
+  #tunerView .level {
+    position: absolute; left: 0; bottom: 0; height: 3px; width: 0; opacity: .85; border-radius: 0 3px 3px 0;
+    background: linear-gradient(90deg,#34d399,#fbbf24); transition: width .07s linear;
+  }
+  #tunerView .side { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  #tunerView .t-panel { padding: 14px 16px; }
+  #tunerView .phead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  #tunerView .phead h2 { margin: 0; font-size: 13.5px; font-weight: 600; letter-spacing: 1.2px; color: #b9c9e2; }
+  #tunerView .chip {
+    font: inherit; font-size: 12px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line);
+    background: rgba(255,255,255,.04); color: var(--dim); cursor: pointer; transition: .15s;
+  }
+  #tunerView .chip:hover { border-color: rgba(126,164,214,.36); color: #c7d7ee; filter: none; }
+  #tunerView .chip.on { background: rgba(52,211,153,.16); border-color: rgba(52,211,153,.42); color: #7ee9c2; }
+  #tunerView .tgrid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+  #tunerView .tcard {
+    position: relative; cursor: pointer; border-radius: 13px; padding: 7px 9px 8px; display: flex; flex-direction: column; gap: 1px;
+    border: 1px solid rgba(126,164,214,.14); background: rgba(255,255,255,.025); transition: .15s; outline: none;
+  }
+  #tunerView .tcard:hover { border-color: rgba(126,164,214,.36); background: rgba(255,255,255,.055); }
+  #tunerView .tcard:focus-visible { border-color: rgba(96,165,250,.7); }
+  #tunerView .tcard.on {
+    border-color: rgba(52,211,153,.6); background: linear-gradient(180deg, rgba(52,211,153,.18), rgba(52,211,153,.05));
+    box-shadow: 0 0 0 1px rgba(52,211,153,.22), 0 8px 20px rgba(52,211,153,.10);
+  }
+  #tunerView .tcard.live:not(.on) { border-color: rgba(52,211,153,.42); background: rgba(52,211,153,.06); }
+  #tunerView .tc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
+  #tunerView .tc-sol { font-size: 17px; font-weight: 650; color: #eaf1fd; letter-spacing: .3px; }
+  #tunerView .tcard.live .tc-sol { color: #a7f3d0; }
+  #tunerView .tc-note { font-size: 11.5px; color: #93a9c8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  #tunerView .tc-hz { font-size: 11px; color: #7088a8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  #tunerView .tc-len { font-size: 11px; color: #7dd3fc; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  #tunerView .tc-play {
+    position: absolute; right: 4px; bottom: 4px; width: 22px; height: 22px; display: grid; place-items: center; cursor: pointer;
+    border: 0; border-radius: 8px; background: transparent; color: #6e86a6; padding: 0; transition: .15s;
+  }
+  #tunerView .tc-play:hover { color: #fff; background: rgba(255,255,255,.10); }
+  #tunerView .tc-play svg { width: 13px; height: 13px; display: block; }
+  #tunerView .pfoot { margin-top: 9px; font-size: 11.5px; color: #61799a; }
+  #tunerView .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  #tunerView .seg button {
+    font: inherit; cursor: pointer; border-radius: 12px; padding: 8px 11px; text-align: left; transition: .15s;
+    border: 1px solid rgba(126,164,214,.16); background: rgba(255,255,255,.025); color: #9fb3d0; font-size: 13.5px;
+  }
+  #tunerView .seg button small { display: block; font-size: 10.5px; color: #6c83a3; margin-top: 2px; letter-spacing: .2px; }
+  #tunerView .seg button:hover { border-color: rgba(126,164,214,.36); filter: none; }
+  #tunerView .seg button.on {
+    border-color: rgba(96,165,250,.5); color: #dce9ff;
+    background: linear-gradient(180deg, rgba(96,165,250,.20), rgba(96,165,250,.05));
+  }
+  #tunerView .seg button.on small { color: #9dbbdf; }
+  #tunerView .t-row { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #9fb3d0; }
+  #tunerView .t-row label { flex: none; white-space: nowrap; }
+  #tunerView input[type=range] {
+    -webkit-appearance: none; appearance: none; flex: 1; width: auto; height: 4px; border-radius: 2px; outline: none;
+    background: linear-gradient(90deg, rgba(96,165,250,.30), rgba(52,211,153,.55));
+  }
+  #tunerView input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%;
+    background: #e9effb; border: 3px solid #34d399; box-shadow: 0 2px 8px rgba(0,0,0,.45); cursor: pointer;
+  }
+  #tunerView input[type=range]::-moz-range-thumb {
+    width: 12px; height: 12px; border-radius: 50%; background: #e9effb; border: 3px solid #34d399; cursor: pointer;
+  }
+  #tunerView .scale-labels { display: flex; justify-content: space-between; font-size: 10.5px; color: #61799a; margin-top: 4px; padding: 0 2px; }
+  #tunerView footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: #5d7595; padding: 0 6px; }
+  #tunerView footer b { color: #8ea4c4; font-weight: 600; }
+  @media (max-height:820px) {
+    #tunerView #hist { height: 112px; }
+    #tunerView .tip { font-size: 12.5px; padding: 4px 12px; }
+    #tunerView .gauge-box { height: 260px; }
+  }
+  @media (max-width:1060px) {
+    #tunerView .t-main { grid-template-columns: 1fr; }
+    #tunerView .gauge-box { height: 240px; }
+  }
+  @media (max-width:700px) {
+    #tunerView { padding: 0 14px 24px; }
+    #tunerView .t-shell { padding: 12px 12px 10px; }
+    #tunerView .top-right { gap: 8px; }
+    #tunerView .state-pill { padding: 7px 11px; font-size: 12px; }
+    #tunerView .tgrid { grid-template-columns: repeat(3,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="view-tabs">
+    <button id="viewWave" class="active">波的叠加演示</button>
+    <button id="viewTuner">吸管笛音准校准</button>
+  </div>
+  <h1 id="pageTitle">波的叠加综合演示：驻波 · 反射 · 相消干涉</h1>
+  <p id="pageSub">四种情形合一：反向传播的正弦波形成驻波、两列脉冲相遇时的相消 / 相长、同向正弦波随相位差的合成，以及一列波从左端传到右端、反射回来、叠加成驻波的完整过程。支持逐帧步进与一键增大振幅，波节 N 与波腹 A 均逐一标出。</p>
+  <div class="formula-bar" id="formulaBar">
+    <span class="fb1" id="fb1"></span>
+    <span class="fb2" id="fb2"></span>
+    <span class="fb3" id="fb3"></span>
+  </div>
+</header>
+
+<main id="waveMain">
+  <aside>
+    <h2>参数控制</h2>
+
+    <div class="tabs">
+      <button id="tabStanding" class="active">驻波</button>
+      <button id="tabPulse">脉冲相消</button>
+      <button id="tabSine">正弦相位差</button>
+      <button id="tabReflect">反射成驻波</button>
+    </div>
+
+    <!-- 振幅：滑块 + 增减按钮 -->
+    <div class="ctl">
+      <label class="row"><span>振幅 A</span><span class="val" id="ampVal">28</span></label>
+      <input type="range" id="amp" min="8" max="50" step="1" value="28">
+      <div class="amp-row">
+        <button id="ampDec">− 减小振幅</button>
+        <button id="ampInc" class="accent">＋ 增大振幅</button>
+      </div>
+      <div class="hint" id="ampNote">驻波波腹最大振幅 2A = 56</div>
+    </div>
+
+    <!-- 驻波参数 -->
+    <div id="standingCtrls">
+      <div class="ctl">
+        <label class="row"><span>显示波长数 n</span><span class="val" id="wavesVal">4</span></label>
+        <input type="range" id="waves" min="2" max="12" step="1" value="4">
+        <div class="hint" id="gapNote"></div>
+      </div>
+    </div>
+
+    <!-- 脉冲参数 -->
+    <div id="pulseCtrls" style="display:none">
+      <div class="mode-row" style="margin-bottom:12px">
+        <button id="btnPulseCancel" class="active cancel">反相抵消</button>
+        <button id="btnPulseBuild" class="build">同相增强</button>
+      </div>
+      <div class="ctl">
+        <label class="row"><span>脉冲宽度 σ</span><span class="val" id="sigmaVal">0.08</span></label>
+        <input type="range" id="sigma" min="0.05" max="0.16" step="0.01" value="0.08">
+      </div>
+    </div>
+
+    <!-- 正弦相位差参数 -->
+    <div id="sineCtrls" style="display:none">
+      <div class="ctl">
+        <label class="row"><span>相位差 φ</span><span class="val" id="phiVal">180°（抵消）</span></label>
+        <input type="range" id="phi" min="0" max="180" step="5" value="180">
+      </div>
+    </div>
+
+    <!-- 反射成驻波参数 -->
+    <div id="reflectionCtrls" style="display:none">
+      <div class="mode-row">
+        <button id="btnRefFixed" class="active cancel">固定端·反相</button>
+        <button id="btnRefFree" class="build">自由端·同相</button>
+      </div>
+      <div class="hint" style="margin-top:8px">一列波从左端发出向右传播（波前 x = vt），到达右端后反射向左传播；反射波前向左扫过，叠加区逐段扩大，最终整段成为驻波。固定端反射相位反相 π（右端恒为波节），自由端反射相位不变（右端为波腹）。</div>
+    </div>
+
+    <div class="ctl">
+      <label class="row"><span>动画播放速度</span><span class="val" id="speedVal">1.0×</span></label>
+      <input type="range" id="speed" min="0" max="4" step="0.05" value="1">
+      <div class="speed-row" id="speedBtns">
+        <button data-sp="0.25">0.25×</button>
+        <button data-sp="0.5">0.5×</button>
+        <button data-sp="1" class="active">1×</button>
+        <button data-sp="2">2×</button>
+        <button data-sp="4">4×</button>
+      </div>
+      <div class="hint">点上方预设倍率可快速切换（慢放 / 加速），也可拖动滑块在 0–4× 之间连续调节。</div>
+    </div>
+
+    <!-- 逐帧控制 -->
+    <div class="frame-box">
+      <div class="frame-btns">
+        <button id="stepBack">◀ 上一帧</button>
+        <button id="stepFwd" class="accent2">下一帧 ▶</button>
+      </div>
+      <input type="range" id="frameSlider" class="frame-slider" min="0" max="119" step="1" value="0" aria-label="帧滑块">
+      <div class="frame-info">第 <b id="frameNo">0000</b> / <span id="frameTotal">0120</span> 帧 · t = <span id="timeVal">0.000</span> s</div>
+      <div class="frame-info">每帧 Δt = 1/60 s · 拖动滑块跳到任意帧</div>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:14px">
+      <button class="primary" id="btnPlay">暂停</button>
+      <button id="btnReset">重置</button>
+    </div>
+
+    <div class="checks">
+      <label><input type="checkbox" id="show1" checked><span class="swatch" style="background:var(--c1)"></span>显示波 A（y₁）</label>
+      <label><input type="checkbox" id="show2" checked><span class="swatch" style="background:var(--c2)"></span>显示波 B（y₂）</label>
+      <label><input type="checkbox" id="showSum" checked><span class="swatch" style="background:var(--cs)"></span>显示合成波（y₁ + y₂）</label>
+      <label><input type="checkbox" id="showNodes" checked><span class="swatch" style="background:#9aa6b6"></span>标注全部波节 N / 波腹 A</label>
+    </div>
+  </aside>
+
+  <section class="plots">
+    <div class="charts">
+    <div class="panel chart-panel">
+      <div class="panel-head">
+        <span class="title" style="color:var(--c1)" id="t1">右行波 y₁</span>
+        <span class="eq" id="eq1"></span>
+      </div>
+      <div class="canvas-scroll" id="wrap1"><canvas id="c1"></canvas></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <div class="panel-head">
+        <span class="title" style="color:var(--c2)" id="t2">左行波 y₂</span>
+        <span class="eq" id="eq2"></span>
+      </div>
+      <div class="canvas-scroll" id="wrap2"><canvas id="c2"></canvas></div>
+    </div>
+
+    <div class="panel chart-panel">
+      <div class="panel-head">
+        <span class="title" style="color:var(--cs)" id="t3">合成波 · 驻波</span>
+        <span class="eq" id="eqSum"></span>
+        <span class="eq" id="nodeInfo" style="font-weight:600;color:var(--ink)"></span>
+        <div class="legend">
+          <span><i class="line" style="background:var(--c1)"></i>y₁（参照）</span>
+          <span><i class="line" style="background:var(--c2)"></i>y₂（参照）</span>
+          <span><i class="line" style="background:var(--cs)"></i>合成 y</span>
+          <span><i class="dot" style="background:#6b7686"></i>波节 N（位移恒为 0）</span>
+          <span><i class="dot" style="background:var(--cs)"></i>波腹 A（振幅最大）</span>
+        </div>
+      </div>
+      <div class="canvas-scroll" id="wrapSum"><canvas id="cSum"></canvas></div>
+    </div>
+    </div>
+
+    <!-- 选点研究 -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="title" style="color:#d6336c">选点研究</span>
+        <span class="eq">在任意一张图上点击或拖动选点，三条轨道同步标出该位置并实时读出数值</span>
+        <button id="btnClearProbe" class="btn-clear-probe">清除选点</button>
+        <div class="legend">
+          <span><i class="line" style="background:#d6336c"></i>选点位置（竖直探针）</span>
+          <span><i class="dot" style="background:var(--c1)"></i>该点 y₁</span>
+          <span><i class="dot" style="background:var(--c2)"></i>该点 y₂</span>
+          <span><i class="dot" style="background:var(--cs)"></i>该点合成位移 y</span>
+        </div>
+      </div>
+      <div class="probe-body" id="probeBody"></div>
+    </div>
+
+    <div class="notes">
+      <h3>要点说明</h3>
+      <ul>
+        <li><b>叠加原理：</b>两列波相遇时，任一点的位移等于两列波单独引起位移的<b>代数和</b> y = y₁ + y₂；相遇后两波仍按各自原有特性继续传播。</li>
+        <li><b>驻波：</b>反向传播的两列相干波叠加，波形不传播、只在原地伸缩。每个波节 <b>N</b> 位于 x = m·λ/2（振幅恒为 0），每个波腹 <b>A</b> 位于 x = (m+½)·λ/2（振幅 2A）；相邻波节间距 λ/2，相邻波节与波腹间距 λ/4。图中 N1…、A1… 全部逐一标出。驻波模式下波长在屏幕上固定（λ = 128 px，窄屏 64 px），波节每隔固定距离 λ/2 出现一个：增大 n 不会压缩波形，而是按此间距向右延伸并新增节点，超出面板宽度时三条轨道可同步横向滚动。</li>
+        <li><b>反射成驻波（波的反射过程）：</b>一列正弦波从左端发出向右传播，波前位置 x = vt（此时只有入射波 y₁）；到达右端反射后，反射波 y₂ 向左传播，波前由右向左扫过（此时入射波与反射波在右半段重叠叠加）。随着反射波前扫过整段，叠加后的波形由行波逐渐变为稳定的驻波：固定端反射相位反相 π，右端恒为波节（N9），左端也是波节（N1）；自由端反射相位不变，右端成为波腹（A9）。可切换固定端 / 自由端对比，并用帧滑块逐帧观察“反射 — 叠加 — 成驻波”的全过程。</li>
+        <li><b>相消 / 相长：</b>振幅相同、相位相反（φ = 180°）时 y₂ = −y₁，合成位移处处为 0（相消）；同相（φ = 0°）时合成振幅为 2A（相长）；一般地合成振幅为 2A|cos(φ/2)|。</li>
+        <li><b>跨图坐标对应：</b>三张图共用同一横向位置轴（同一 x 在三图上竖直对齐）与同一纵向刻度（左侧纵轴 +2A / +A / 0 / −A / −2A 高度一致）。驻波与反射模式中每个波节 N、波腹 A 的竖直参考线在三张图上贯通，可直接看出波节处两列分波恰好反相（y₂ = −y₁）、合成位移为 0；正弦 / 脉冲模式以等分竖直网格线对应位置。</li>
+        <li><b>选点研究：</b>在任意一张图上点击或拖动即可放置探针（三图同一位置同步显示竖线与波形上的点），每个点旁直接标注该点的 y 坐标（y₁、y₂、y）；下方「选点研究」面板同时读出位置 x、y₁、y₂、合成位移 y，并给出驻波该点的振幅与波节 / 波腹归属，播放或逐帧步进时读数同步更新；点「清除选点」取消。</li>
+        <li><b>逐帧与滑块：</b>点「上一帧 / 下一帧」（或键盘 ← →）暂停并逐帧步进，也可以直接拖动帧滑块跳到任意一帧。每帧 Δt = 1/60 s；驻波 / 正弦模式 120 帧（2 s）为一个周期，脉冲模式以脉冲走完全程为一个循环，反射模式为一个完整过程：波传到右端、反射回左端形成驻波，再保持稳态 1 个周期，共 324 帧（5.4 s）；首尾循环衔接。左侧「动画播放速度」提供 0.25× / 0.5× / 1× / 2× / 4× 快捷倍率按钮与 0–4× 连续滑块：只改变播放快慢，不改变波形、帧编号与物理量。</li>
+        <li><b>振幅高度：</b>各图右侧的竖直双箭头与上下两条水平虚线标出振幅高度——分波为 A，驻波与反射模式合成波为 2A，正弦合成波为 2A|cos(φ/2)|，脉冲模式显示当前合成波的峰值高度（相遇时会变化）。点「＋ 增大振幅」每次 +4（范围 8–50），波节位置不变，振幅标尺与波形高度同步变大。</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<!-- ================= 吸管笛音准校准（实时音高检测） ================= -->
+<div id="tunerView" style="display:none">
+  <div class="t-shell">
+    <div class="top">
+      <div class="hpill wait" id="heroState"><i class="dot"></i><span>未开始</span></div>
+      <div class="hpill" id="heroTarget">自动识别</div>
+      <div class="top-right">
+        <span class="state-pill" id="micPill"><i></i><span>麦克风未开启</span></span>
+        <button class="btn" id="startBtn">开始检测</button>
+      </div>
+    </div>
+
+    <div class="t-main">
+      <!-- 主表盘 -->
+      <section class="card hero">
+        <div class="gauge-box">
+          <div class="gauge-wrap" id="gaugeWrap">
+            <svg id="gauge" viewBox="0 0 520 304" aria-label="音准表">
+              <defs>
+                <linearGradient id="bandGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#2563eb"/>
+                  <stop offset="0.12" stop-color="#3b82f6"/>
+                  <stop offset="0.30" stop-color="#22d3ee"/>
+                  <stop offset="0.42" stop-color="#22c55e"/>
+                  <stop offset="0.50" stop-color="#4ade80"/>
+                  <stop offset="0.58" stop-color="#22c55e"/>
+                  <stop offset="0.70" stop-color="#fbbf24"/>
+                  <stop offset="0.88" stop-color="#f59e0b"/>
+                  <stop offset="1" stop-color="#f97316"/>
+                </linearGradient>
+                <filter id="blur8" x="-200%" y="-200%" width="500%" height="500%">
+                  <feGaussianBlur stdDeviation="7"/>
+                </filter>
+              </defs>
+              <g id="gBase"></g>
+              <g id="gKnob" transform="translate(260,294)" opacity=".28" style="color:#64748b">
+                <circle r="26" fill="currentColor" opacity=".28" filter="url(#blur8)"/>
+                <circle r="11.5" fill="#0a1424" stroke="currentColor" stroke-width="3.5"/>
+                <circle r="4" fill="#fff"/>
+              </g>
+              <text id="noteText" class="g-note idle" x="260" y="196" text-anchor="middle">—</text>
+              <text id="subText" class="g-sub" x="260" y="236" text-anchor="middle">点击「开始检测」</text>
+              <text id="centsText" class="g-cents" x="260" y="274" text-anchor="middle"></text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="tip" id="tip"></div>
+
+        <div class="hist-wrap">
+          <div class="hist-head"><span>音高曲线</span><span class="dim">最近 8 秒 · 偏离目标音的音分（±12 音分为准区）</span></div>
+          <canvas id="hist"></canvas>
+        </div>
+
+        <div class="level" id="level"></div>
+      </section>
+
+      <!-- 侧栏 -->
+      <div class="side">
+        <section class="card t-panel">
+          <div class="phead">
+            <h2>目标音</h2>
+            <button class="chip on" id="autoBtn">自动识别</button>
+          </div>
+          <div class="tgrid" id="targets"></div>
+          <div class="pfoot">点卡片锁定目标音 · 点 ♪ 试听参考音（喇叭发声，注意别正对麦克风）</div>
+        </section>
+
+        <section class="card t-panel">
+          <div class="phead"><h2>管型与设置</h2></div>
+          <div class="seg" id="tubeSeg">
+            <button data-tube="closed" class="on">一端封闭<small>簧片吸管笛 · f = v/4L</small></button>
+            <button data-tube="open">两端开口<small>吹管口 / 排箫 · f = v/2L</small></button>
+          </div>
+          <div class="t-row">
+            <label for="sens">灵敏度</label>
+            <input type="range" id="sens" min="1" max="20" step="1" value="9">
+          </div>
+          <div class="scale-labels"><span>← 低：要吹得响</span><span>高：小声音也能测 →</span></div>
+        </section>
+      </div>
+    </div>
+
+    <footer>
+      <span>全部计算在本机浏览器完成，<b>不录音、不上传</b> · YIN 音高识别 · 适用 160 Hz 以上（吸管笛 / 竖笛 / 小提琴等）</span>
+      <span>提示：吸管<b>剪短 → 音变高</b>，吸管<b>加长 → 音变低</b>（f ∝ 1/L）</span>
+    </footer>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- 常量 ----------
+  var DT = 1 / 60;                       // 每帧时长（秒）
+  var OMEGA0 = 2 * Math.PI * 0.5;        // 基准角频率
+  var TRAVEL = 0.26;                     // 脉冲每秒移动的物理长度
+  var K_SINE = 2 * Math.PI * 4;          // 正弦模式：显示 4 个波长
+  var K_REFL = 2 * Math.PI * 4;          // 反射模式：全程 4 个波长（λ = L/4）
+  var T_REFL = 0.6;                      // 反射模式：波源振动周期（36 帧）
+  var V_REFL = 0.25 / T_REFL;            // 反射模式：波速 v = λ/T（L/s）
+  var OMEGA_REFL = 2 * Math.PI / T_REFL; // 反射模式：角频率
+  var A_MIN = 8, A_MAX = 50, A_STEP = 4;
+  var PAD_L = 40;                        // 画布左侧留白：绘制纵轴刻度
+  var PAD_R = 96;                        // 画布右侧留白：放置振幅高度标尺
+  var LAMBDA_PX = 128;                   // 驻波模式：一个波长在屏幕上固定占 128 px（窄屏 64 px）
+  var LAMBDA_PX_NARROW = 64;
+  var lamPx = LAMBDA_PX;                 // 当前固定波长像素值（由 setCanvasWidths 更新）
+
+  // ---------- 状态 ----------
+  var state = {
+    mode: "standing",     // standing | pulse | sine | reflect
+    A: 28,
+    waves: 4,
+    sigma: 0.08,
+    pulseMode: "cancel",  // cancel | build
+    phi: Math.PI,
+    reflectMode: "fixed", // fixed（固定端·反相）| free（自由端·同相）
+    speed: 1,
+    running: true,
+    t: 0,
+    selX: null,           // 选点位置（0~1，沿轨道长度），null 表示未选点
+    show1: true, show2: true, showSum: true, showNodes: true
+  };
+
+  // ---------- DOM ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var c1 = $("c1"), c2 = $("c2"), cSum = $("cSum");
+  var wraps = [$("wrap1"), $("wrap2"), $("wrapSum")];
+
+  // 三条轨道的横向滚动保持同步
+  var syncing = false;
+  wraps.forEach(function (w) {
+    w.addEventListener("scroll", function () {
+      if (syncing) return;
+      syncing = true;
+      wraps.forEach(function (o) { if (o !== w) o.scrollLeft = w.scrollLeft; });
+      syncing = false;
+    });
+  });
+
+  // 驻波模式：波长固定，波长数增加时画布向右延伸，节点按固定间距逐个新增
+  function setCanvasWidths() {
+    if (state.mode === "standing") {
+      lamPx = wraps[0].clientWidth < 520 ? LAMBDA_PX_NARROW : LAMBDA_PX;
+      var cw = PAD_L + state.waves * lamPx + PAD_R;
+      [c1, c2, cSum].forEach(function (cv) { cv.style.width = cw + "px"; });
+    } else {
+      [c1, c2, cSum].forEach(function (cv) { cv.style.width = ""; });
+    }
+  }
+
+  // ---------- 波形函数（物理坐标 x ∈ [0,1]） ----------
+  function kStanding() { return 2 * Math.PI * state.waves; }
+
+  function pulseCenters(t) {
+    return { xL: 0.15 + TRAVEL * t, xR: 0.85 - TRAVEL * t };
+  }
+  function pulseLife() {
+    // 左脉冲走完全程并完全离开画面的时间，之后循环
+    return (1.15 + 3 * state.sigma - 0.15) / TRAVEL;
+  }
+  function totalFrames() {
+    if (state.mode === "pulse") return Math.max(1, Math.round(pulseLife() / DT));
+    // 反射模式：波传到右端、反射回左端（2L/v），再保持稳态 1 个周期
+    if (state.mode === "reflect") return Math.round((2 / V_REFL + T_REFL) / DT);
+    return Math.round((2 * Math.PI / OMEGA0) / DT);   // 驻波 / 正弦：120 帧（2 s）为一个周期
+  }
+  function cycleSeconds() { return totalFrames() * DT; }
+  function gauss(x, xc, sign) {
+    var d = (x - xc) / state.sigma;
+    return sign * state.A * Math.exp(-d * d);
+  }
+
+  function f1(x, t) {
+    if (state.mode === "standing") return state.A * Math.sin(kStanding() * x - OMEGA0 * t);
+    if (state.mode === "pulse") return gauss(x, pulseCenters(t).xL, 1);
+    if (state.mode === "reflect") {
+      // 入射波：从左端发出向右传播，波前 x = v t，未到达处为 0
+      var ti = t - x / V_REFL;
+      return ti < 0 ? 0 : state.A * Math.sin(OMEGA_REFL * ti);
+    }
+    return state.A * Math.sin(K_SINE * x - OMEGA0 * t);
+  }
+  function f2(x, t) {
+    if (state.mode === "standing") return state.A * Math.sin(kStanding() * x + OMEGA0 * t);
+    if (state.mode === "pulse") return gauss(x, pulseCenters(t).xR, state.pulseMode === "cancel" ? -1 : 1);
+    if (state.mode === "reflect") {
+      // 反射波：在右端 x = L 反射后向左传播，波前到达时刻 t = (2L − x)/v
+      var tr = t - (2 - x) / V_REFL;
+      if (tr < 0) return 0;
+      return (state.reflectMode === "fixed" ? -1 : 1) * state.A * Math.sin(OMEGA_REFL * tr);
+    }
+    return state.A * Math.sin(K_SINE * x - OMEGA0 * t + state.phi);
+  }
+  function fSum(x, t) { return f1(x, t) + f2(x, t); }
+
+  // ---------- 画布自适应 ----------
+  function fit(canvas) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  // ---------- 基础绘制 ----------
+  function drawBaseline(ctx, w, h) {
+    ctx.strokeStyle = "#dfe6ef";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(PAD_L, h / 2);
+    ctx.lineTo(w, h / 2);
+    ctx.stroke();
+  }
+
+  // 纵向坐标轴：三张图共用同一比例（vScale：每单位 A 对应的像素），刻度 +2A / +A / 0 / −A / −2A 跨图对齐
+  function drawYAxis(ctx, x0, h, vScale) {
+    var y0 = h / 2;
+    var top = 8, bot = h - 8;
+    ctx.save();
+    ctx.strokeStyle = "#c3ccd9";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0, top); ctx.lineTo(x0, bot);
+    ctx.stroke();
+
+    var aPx = state.A * vScale;
+    var showMinor = aPx >= 16;   // 振幅较小时只标 ±2A 和 0，避免刻度拥挤
+    var ticks = [
+      { py: y0 - 2 * aPx, label: "+2A" },
+      { py: y0 - aPx, label: "+A", minor: true },
+      { py: y0, label: "0", minor: true },
+      { py: y0 + aPx, label: "−A", minor: true },
+      { py: y0 + 2 * aPx, label: "−2A" }
+    ];
+    ctx.font = "600 9px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ticks.forEach(function (tk) {
+      if (tk.minor && !showMinor) return;
+      if (tk.py < 8 || tk.py > h - 8) return;
+      ctx.strokeStyle = "#c3ccd9";
+      ctx.beginPath();
+      ctx.moveTo(x0 - 3, tk.py); ctx.lineTo(x0 + 3, tk.py);
+      ctx.stroke();
+      ctx.fillStyle = "#7c8798";
+      ctx.fillText(tk.label, x0 - 6, tk.py);
+    });
+    ctx.restore();
+  }
+
+  // 等分竖直网格（正弦 / 脉冲模式：跨图同一 x 位置对应）
+  function drawGridLines(ctx, x0, pw, h, divisions) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(124,135,152,0.16)";
+    ctx.lineWidth = 1;
+    for (var i = 1; i < divisions; i++) {
+      var px = x0 + pw * i / divisions;
+      ctx.beginPath();
+      ctx.moveTo(px, 10);
+      ctx.lineTo(px, h - 10);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawCurve(ctx, x0, pw, h, fn, t, color, lineWidth, dashed, vScale) {
+    var y0 = h / 2;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.setLineDash(dashed ? [5, 4] : []);
+    ctx.beginPath();
+    var steps = Math.max(180, Math.floor(pw));
+    for (var i = 0; i <= steps; i++) {
+      var x = i / steps;
+      var px = x0 + x * pw;
+      var py = y0 - fn(x, t) * vScale;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawLabel(ctx, text, px, y, x0, pw) {
+    if (px < x0 + 16) { ctx.textAlign = "left"; ctx.fillText(text, px, y); }
+    else if (px > x0 + pw - 16) { ctx.textAlign = "right"; ctx.fillText(text, px, y); }
+    else { ctx.textAlign = "center"; ctx.fillText(text, px, y); }
+  }
+
+  // ---------- 振幅高度：水平参考线（画在波形后面）+ 竖直双箭头与数值（画在波形上面） ----------
+  function drawAmpGuides(ctx, w, h, ampPx, color) {
+    if (ampPx < 3) return;
+    var y0 = h / 2;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(PAD_L, y0 - ampPx); ctx.lineTo(w, y0 - ampPx);
+    ctx.moveTo(PAD_L, y0 + ampPx); ctx.lineTo(w, y0 + ampPx);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawAmpArrow(ctx, w, h, ampPx, label, color) {
+    var y0 = h / 2;
+    var x = w - 16;
+    var topY = y0 - ampPx;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.4;
+    if (ampPx >= 6) {
+      var head = Math.min(7, ampPx / 2);
+      ctx.beginPath();
+      ctx.moveTo(x, y0 - head); ctx.lineTo(x, topY + head);
+      ctx.stroke();
+      // 上箭头（波峰方向）
+      ctx.beginPath();
+      ctx.moveTo(x, topY);
+      ctx.lineTo(x - 3.6, topY + head);
+      ctx.lineTo(x + 3.6, topY + head);
+      ctx.closePath(); ctx.fill();
+      // 下箭头（基线方向）
+      ctx.beginPath();
+      ctx.moveTo(x, y0);
+      ctx.lineTo(x - 3.6, y0 - head);
+      ctx.lineTo(x + 3.6, y0 - head);
+      ctx.closePath(); ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(x - 5, y0); ctx.lineTo(x + 5, y0);
+      ctx.stroke();
+    }
+    // 数值标签（白色描边提高可读性）
+    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    var ty = ampPx >= 14 ? (y0 + topY) / 2 : Math.min(y0 - 10, h - 12);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = "rgba(255,255,255,0.92)";
+    ctx.strokeText(label, x - 8, ty);
+    ctx.fillStyle = color;
+    ctx.fillText(label, x - 8, ty);
+    ctx.restore();
+  }
+
+  // 合成波当前应标注的振幅高度
+  function sumAmplitude(t) {
+    var A = state.A;
+    if (state.mode === "standing") {
+      return { px: 2 * A, label: "2A = " + (2 * A) };
+    }
+    if (state.mode === "reflect") {
+      return { px: 2 * A, label: "2A = " + (2 * A) };
+    }
+    if (state.mode === "sine") {
+      var v = 2 * A * Math.abs(Math.cos(state.phi / 2));
+      return { px: v, label: "振幅 = " + (Math.round(v * 10) / 10) };
+    }
+    // 脉冲：取当前合成波的实际最大高度（相遇过程中会变化）
+    var mx = 0, steps = 400;
+    for (var i = 0; i <= steps; i++) {
+      var y = Math.abs(fSum(i / steps, t));
+      if (y > mx) mx = y;
+    }
+    return { px: mx, label: "峰值 = " + (Math.round(mx * 10) / 10) };
+  }
+
+  // ---------- 选点探针：跨三图的竖直选点线 + 波形上的位移点 ----------
+  function drawSelection(ctx, px, h, yVal, vScale, color, label, plotRight) {
+    var y0 = h / 2;
+    ctx.save();
+    // 竖直探针线
+    ctx.strokeStyle = "#d6336c";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(px, 6);
+    ctx.lineTo(px, h - 6);
+    ctx.stroke();
+    // 顶部小手柄（三角）
+    ctx.fillStyle = "#d6336c";
+    ctx.beginPath();
+    ctx.moveTo(px, 6);
+    ctx.lineTo(px - 4.5, 0.5);
+    ctx.lineTo(px + 4.5, 0.5);
+    ctx.closePath();
+    ctx.fill();
+    // 该点位移标记 + y 坐标数值
+    if (yVal != null) {
+      var py = y0 - yVal * vScale;
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = "#ffffff";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(px, py, 6.2, 0, Math.PI * 2);
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(214,51,108,0.6)";
+      ctx.stroke();
+      if (label) {
+        ctx.font = "700 11.5px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+        ctx.textBaseline = "middle";
+        var tw = ctx.measureText(label).width;
+        var tx;
+        if (px + 10 + tw <= plotRight + 2) { tx = px + 10; ctx.textAlign = "left"; }
+        else { tx = px - 10; ctx.textAlign = "right"; }
+        var ty = py - 13;
+        if (ty < 12) ty = py + 15;
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = "rgba(255,255,255,0.95)";
+        ctx.strokeText(label, tx, ty);
+        ctx.fillStyle = color;
+        ctx.fillText(label, tx, ty);
+      }
+    }
+    ctx.restore();
+  }
+
+  // ---------- 驻波：全部波节 / 波腹的纵向参考线（三张图同一 x 位置贯通对齐） ----------
+  // showLabels = true 时用于合成图：附带振幅包络及 N1…、A1… 文字标签；false 时用于分波图，只画对齐参考线
+  function drawStandingOverlay(ctx, x0, pw, h, t, vScale, showLabels) {
+    if (!state.showNodes) return;
+    var y0 = h / 2, n = state.waves, lambda = 1 / n;
+
+    if (showLabels) {
+      var fs = pw < 460 ? 8 : (pw < 620 ? 9 : 10);
+      ctx.font = "600 " + fs + "px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      ctx.textBaseline = "alphabetic";
+      // 振幅包络 ±2A|sin(kx)|
+      ctx.strokeStyle = "rgba(23,154,108,0.38)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      for (var s = -1; s <= 1; s += 2) {
+        ctx.beginPath();
+        var steps = 320;
+        for (var i = 0; i <= steps; i++) {
+          var x = i / steps;
+          var env = s * 2 * state.A * Math.abs(Math.sin(kStanding() * x)) * vScale;
+          var px = x0 + x * pw, py = y0 - env;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+    }
+
+    // 全部波节 N1 … N(2n+1)：x = m·λ/2
+    for (var m = 0; m <= 2 * n; m++) {
+      var pxn = x0 + (m * lambda / 2) * pw;
+      ctx.strokeStyle = showLabels ? "rgba(124,135,152,0.7)" : "rgba(124,135,152,0.42)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(pxn, 13);
+      ctx.lineTo(pxn, h - 13);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (showLabels) {
+        ctx.fillStyle = "#6b7686";
+        drawLabel(ctx, "N" + (m + 1), pxn, 11, x0, pw);
+      }
+    }
+
+    // 全部波腹 A1 … A(2n)：x = (m+½)·λ/2
+    for (var j = 0; j < 2 * n; j++) {
+      var pxa = x0 + ((j + 0.5) * lambda / 2) * pw;
+      ctx.strokeStyle = showLabels ? "rgba(23,154,108,0.35)" : "rgba(23,154,108,0.2)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pxa, 13);
+      ctx.lineTo(pxa, h - 13);
+      ctx.stroke();
+      if (showLabels) {
+        ctx.fillStyle = "#179a6c";
+        drawLabel(ctx, "A" + (j + 1), pxa, h - 4, x0, pw);
+      }
+    }
+  }
+
+  // ---------- 反射成驻波：右端反射界面 + 稳态波节 / 波腹的纵向参考线（三图同一 x 位置贯通对齐） ----------
+  function drawReflectOverlay(ctx, x0, pw, h, showLabels) {
+    var free = state.reflectMode === "free";
+    var wx = x0 + pw;
+    ctx.save();
+    // 右端反射界面（“墙”）
+    ctx.strokeStyle = "#8a94a3";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(wx, 8);
+    ctx.lineTo(wx, h - 8);
+    ctx.stroke();
+    ctx.strokeStyle = "#bcc4d0";
+    ctx.lineWidth = 1;
+    for (var q = 34; q < h - 10; q += 9) {
+      ctx.beginPath();
+      ctx.moveTo(wx + 2, q);
+      ctx.lineTo(wx + 8, q - 6);
+      ctx.stroke();
+    }
+    ctx.font = "600 10px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#6b7686";
+    ctx.fillText(free ? "自由端" : "固定端", wx + 4, h - 11);
+
+    if (!state.showNodes) { ctx.restore(); return; }
+    ctx.font = "600 " + (pw < 460 ? 8 : 10) + "px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
+    ctx.textBaseline = "alphabetic";
+    var stepLbl = pw / 8 < 24 ? 2 : 1;   // 窄屏时节点太密，隔一个标一次
+    // 稳态波节：固定端在 x = mL/8（含两端，共 9 个），自由端在 x = (2j+1)L/16（共 8 个）
+    var nodeXs = [], antXs = [], mm, jj;
+    if (free) {
+      for (mm = 0; mm <= 8; mm++) antXs.push(mm / 8);
+      for (jj = 0; jj < 8; jj++) nodeXs.push((2 * jj + 1) / 16);
+    } else {
+      for (mm = 0; mm <= 8; mm++) nodeXs.push(mm / 8);
+      for (jj = 0; jj < 8; jj++) antXs.push((2 * jj + 1) / 16);
+    }
+    var i, px;
+    for (i = 0; i < nodeXs.length; i++) {
+      px = x0 + nodeXs[i] * pw;
+      ctx.strokeStyle = showLabels ? "rgba(124,135,152,0.7)" : "rgba(124,135,152,0.42)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(px, 13);
+      ctx.lineTo(px, h - 13);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (showLabels && (i % stepLbl === 0)) {
+        ctx.fillStyle = "#6b7686";
+        drawLabel(ctx, "N" + (i + 1), px, 11, x0, pw);
+      }
+    }
+    // 稳态波腹
+    for (i = 0; i < antXs.length; i++) {
+      px = x0 + antXs[i] * pw;
+      ctx.strokeStyle = showLabels ? "rgba(23,154,108,0.35)" : "rgba(23,154,108,0.2)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(px, 13);
+      ctx.lineTo(px, h - 13);
+      ctx.stroke();
+      if (showLabels && (i % stepLbl === 0)) {
+        ctx.fillStyle = "#179a6c";
+        drawLabel(ctx, "A" + (i + 1), px, h - 4, x0, pw);
+      }
+    }
+    ctx.restore();
+  }
+
+  // ---------- 脉冲：相遇重叠区高亮 ----------
+  function drawPulseOverlap(ctx, x0, pw, h, t) {
+    var c = pulseCenters(t);
+    var left = c.xR - 2.5 * state.sigma;
+    var right = c.xL + 2.5 * state.sigma;
+    if (right > left) {
+      var x1 = x0 + Math.max(0, left) * pw, x2 = x0 + Math.min(1, right) * pw;
+      if (x2 > x1) {
+        ctx.fillStyle = "rgba(23,154,108,0.07)";
+        ctx.fillRect(x1, 8, x2 - x1, h - 16);
+      }
+    }
+  }
+
+  // ---------- 文案更新 ----------
+  function updateInfo() {
+    var n = state.waves;
+    if (state.mode === "standing") {
+      $("t1").textContent = "右行波 y₁";
+      $("t2").textContent = "左行波 y₂";
+      $("t3").textContent = "合成波 · 驻波";
+      $("eq1").textContent = "y₁ = A sin(kx − ωt)，沿 +x 方向传播";
+      $("eq2").textContent = "y₂ = A sin(kx + ωt)，沿 −x 方向传播";
+      $("eqSum").textContent = "y = y₁ + y₂ = 2A sin(kx)·cos(ωt)，波形不传播，只在原地伸缩";
+      $("nodeInfo").textContent = "共 " + (2 * n + 1) + " 个波节（N1–N" + (2 * n + 1) + "）、" + (2 * n) + " 个波腹（A1–A" + (2 * n) + "）；相邻波节间距 λ/2";
+      $("fb1").textContent = "y₁ = A sin(kx − ωt)　右行波";
+      $("fb2").textContent = "y₂ = A sin(kx + ωt)　左行波";
+      $("fb3").textContent = "y = y₁ + y₂ = 2A sin(kx)·cos(ωt)　驻波";
+      $("ampNote").textContent = "驻波波腹最大振幅 2A = " + (2 * state.A);
+      $("gapNote").textContent = "波节间距固定 " + (lamPx / 2) + " px（λ/2）：n 每 +1 向右新增 2 个波节，超出可横向滚动";
+    } else if (state.mode === "pulse") {
+      var cancel = state.pulseMode === "cancel";
+      $("t1").textContent = "波 A · 左脉冲";
+      $("t2").textContent = "波 B · 右脉冲";
+      $("t3").textContent = "合成波 · y = y₁ + y₂";
+      $("eq1").textContent = "左侧发出、向右传播的脉冲";
+      $("eq2").textContent = cancel ? "右侧发出、方向相反的脉冲（与 A 反相）" : "右侧发出、同相的脉冲（与 A 同相）";
+      $("eqSum").textContent = cancel ? "相遇重叠区：y₂ = −y₁，合成位移为 0（抵消）" : "相遇重叠区：y₂ = y₁，合成振幅为 2A（增强）";
+      $("nodeInfo").textContent = cancel ? "反相相遇：重叠区合成位移为 0" : "同相相遇：重叠区合成振幅为 " + (2 * state.A);
+      $("fb1").textContent = "y₁　左脉冲（向右传播）";
+      $("fb2").textContent = cancel ? "y₂ = −y₁　右脉冲（反相，向左传播）" : "y₂ = +y₁　右脉冲（同相，向左传播）";
+      $("fb3").textContent = "y = y₁ + y₂　相遇时按代数和叠加";
+      $("ampNote").textContent = "两列脉冲振幅相同，均为 A = " + state.A;
+    } else if (state.mode === "reflect") {
+      var fixed = state.reflectMode === "fixed";
+      $("t1").textContent = "入射波 y₁（向右传播）";
+      $("t2").textContent = "反射波 y₂（向左传播）";
+      $("t3").textContent = "合成波 · 逐渐形成驻波";
+      $("eq1").textContent = "y₁ = A sin(ω(t − x/v))，从左端发出、向右传播，波前位置 x = vt";
+      $("eq2").textContent = fixed
+        ? "y₂ = −A sin(ω(t − (2L−x)/v))，右端固定端反射：相位反相 π，反射端合成位移恒为 0"
+        : "y₂ = +A sin(ω(t − (2L−x)/v))，右端自由端反射：相位不变，反射端合成振幅为 2A";
+      $("eqSum").textContent = fixed
+        ? "y = y₁ + y₂：反射波前向左推进，叠加区逐段扩大，最终整段成为右端为波节的驻波"
+        : "y = y₁ + y₂：反射波前向左推进，叠加区逐段扩大，最终整段成为右端为波腹的驻波";
+      $("nodeInfo").textContent = fixed
+        ? "稳态：9 个波节（N1–N9，右端为 N9）、8 个波腹（A1–A8）；相邻波节间距 λ/2"
+        : "稳态：9 个波腹（A1–A9，右端为 A9）、8 个波节（N1–N8）；相邻波节间距 λ/2";
+      $("fb1").textContent = "y₁ = A sin(ω(t − x/v))　入射波（向右）";
+      $("fb2").textContent = fixed ? "y₂ = −A sin(ω(t − (2L−x)/v))　反射波（反相，向左）" : "y₂ = +A sin(ω(t − (2L−x)/v))　反射波（同相，向左）";
+      $("fb3").textContent = "y = y₁ + y₂　右端反射后叠加成驻波";
+      $("ampNote").textContent = "入射波与反射波振幅均为 A = " + state.A + "，稳态驻波最大振幅 2A = " + (2 * state.A);
+    } else {
+      var deg = Math.round(state.phi * 180 / Math.PI);
+      var amp = 2 * state.A * Math.abs(Math.cos(state.phi / 2));
+      var kind = deg === 180 ? "完全相消" : (deg === 0 ? "完全相长" : "部分相消");
+      $("t1").textContent = "波 A · y₁";
+      $("t2").textContent = "波 B · y₂（含相位差 φ）";
+      $("t3").textContent = "合成波 · y = y₁ + y₂";
+      $("eq1").textContent = "y₁ = A sin(kx − ωt)";
+      $("eq2").textContent = "y₂ = A sin(kx − ωt + φ)，φ = " + deg + "°";
+      $("eqSum").textContent = "两波同向传播，合成振幅随相位差变化：" + kind;
+      $("nodeInfo").textContent = "合成振幅 = 2A|cos(φ/2)| = " + amp.toFixed(1) +
+        (deg === 180 ? " px（处处为 0，完全相消）" : (deg === 0 ? " px（完全相长）" : " px"));
+      $("fb1").textContent = "y₁ = A sin(kx − ωt)";
+      $("fb2").textContent = "y₂ = A sin(kx − ωt + φ)，φ = " + deg + "°";
+      $("fb3").textContent = "y = 2A·cos(φ/2)·sin(kx − ωt + φ/2)";
+      $("ampNote").textContent = "两列正弦波振幅相同，均为 A = " + state.A;
+    }
+  }
+
+  // ---------- 选点读数 ----------
+  function fmtSigned(v) {
+    if (Math.abs(v) < 0.05) return "0.0";
+    return (v > 0 ? "+" : "−") + Math.abs(v).toFixed(1);
+  }
+
+  function updateProbe() {
+    var body = $("probeBody");
+    var btn = $("btnClearProbe");
+    if (state.selX == null) {
+      btn.disabled = true;
+      body.innerHTML = '<span class="probe-empty">在任意一张图上点击或拖动即可选点：三条轨道同步标出该位置，并实时读出该点的 y₁、y₂ 与合成位移 y（位置 x 以轨道总长 L 为 1）。</span>';
+      return;
+    }
+    btn.disabled = false;
+    var x = state.selX, t = state.t;
+    var y1 = f1(x, t), y2 = f2(x, t), ys = y1 + y2;
+    var pos, extra = "";
+    if (state.mode === "standing") {
+      var n = state.waves;
+      var xl = x * n;                                  // 以 λ 为单位
+      pos = "x = " + x.toFixed(3) + " L（= " + xl.toFixed(2) + " λ）";
+      var sinAbs = Math.abs(Math.sin(2 * Math.PI * xl));
+      var env = 2 * state.A * sinAbs;
+      var kind, tail;
+      if (sinAbs < 0.04) {
+        var m = Math.round(xl * 2);
+        kind = "位于波节 <b>N" + (m + 1) + "</b>";
+        tail = "该点振幅恒为 0，任何时刻位移都为 0。";
+      } else if (sinAbs > 0.996) {
+        var j = Math.floor(xl * 2);
+        kind = "位于波腹 <b>A" + (j + 1) + "</b>";
+        tail = "该点振幅最大 2A = <b>" + env.toFixed(1) + "</b>，位移在 ±" + env.toFixed(1) + " 之间随时间简谐变化。";
+      } else {
+        kind = "一般点";
+        tail = "该点振幅 |2A sin(kx)| = <b>" + env.toFixed(1) + "</b>，位移在 ±" + env.toFixed(1) + " 之间随时间简谐变化。";
+      }
+      extra = '<div class="probe-note">驻波特征：' + kind + '，' + tail + '</div>';
+    } else if (state.mode === "reflect") {
+      var fx = state.reflectMode === "fixed";
+      pos = "x = " + x.toFixed(3) + " L（= " + (x * 4).toFixed(2) + " λ）";
+      var envR = fx ? 2 * state.A * Math.abs(Math.sin(K_REFL * (1 - x)))
+                    : 2 * state.A * Math.abs(Math.cos(K_REFL * (1 - x)));
+      var tIn = x / V_REFL, tRe = (2 - x) / V_REFL;
+      var phaseTxt;
+      if (t < tIn) phaseTxt = "入射波前还没到达该点（y₁ = 0）";
+      else if (t < tRe) phaseTxt = "只有入射波经过该点，反射波还没返回到这里";
+      else phaseTxt = "入射波与反射波都已到达该点，正在叠加";
+      var cls = "";
+      if (envR < 2 * state.A * 0.04) {
+        var nIdx = fx ? Math.round(x * 8) + 1 : Math.round(x * 8 - 0.5) + 1;
+        cls = "，稳态时是波节 <b>N" + nIdx + "</b>（振幅恒为 0）";
+      } else if (envR > 2 * state.A * 0.996) {
+        var aIdx = fx ? Math.round(x * 8 - 0.5) + 1 : Math.round(x * 8) + 1;
+        cls = "，稳态时是波腹 <b>A" + aIdx + "</b>（振幅最大）";
+      }
+      extra = '<div class="probe-note">反射成驻波：' + phaseTxt + '；稳态后该点振幅 = <b>' + envR.toFixed(1) + '</b>' + cls + '。</div>';
+    } else if (state.mode === "sine") {
+      var deg = Math.round(state.phi * 180 / Math.PI);
+      var amp = 2 * state.A * Math.abs(Math.cos(state.phi / 2));
+      pos = "x = " + x.toFixed(3) + " L（= " + (x * 4).toFixed(2) + " λ）";
+      extra = '<div class="probe-note">正弦模式：各点合成振幅相同，均为 2A|cos(φ/2)| = <b>' + amp.toFixed(1) + '</b>（φ = ' + deg + '°）。</div>';
+    } else {
+      pos = "x = " + x.toFixed(3) + " L";
+      extra = '<div class="probe-note">脉冲模式：读数随脉冲经过该点而变化；两脉冲重叠处 y = y₁ + y₂。</div>';
+    }
+    body.innerHTML =
+      '<div class="probe-grid">' +
+        '<span class="probe-item"><b>位置</b>' + pos + '</span>' +
+        '<span class="probe-item"><b style="color:var(--c1)">y₁</b>' + fmtSigned(y1) + '</span>' +
+        '<span class="probe-item"><b style="color:var(--c2)">y₂</b>' + fmtSigned(y2) + '</span>' +
+        '<span class="probe-item"><b style="color:var(--cs)">y = y₁ + y₂</b>' + fmtSigned(ys) + '</span>' +
+      '</div>' + extra;
+  }
+
+  // ---------- 主渲染 ----------
+  function render() {
+    setCanvasWidths();
+    var s1 = fit(c1), s2 = fit(c2), ss = fit(cSum);
+    var ctx1 = s1.ctx, ctx2 = s2.ctx, ctxS = ss.ctx;
+    var vScale = Math.min(1, (s1.h / 2 - 12) / (2 * state.A));
+    var t = state.t;
+    var sumAmp = sumAmplitude(t);
+    var x01 = PAD_L, pw1 = Math.max(100, s1.w - PAD_L - PAD_R);   // 左纵轴、右振幅标尺之间的波形区
+    var x0S = PAD_L, pwS = Math.max(100, ss.w - PAD_L - PAD_R);
+
+    drawBaseline(ctx1, s1.w, s1.h);
+    drawBaseline(ctx2, s2.w, s2.h);
+    drawBaseline(ctxS, ss.w, ss.h);
+
+    // 纵轴：三张图同比例（+2A … −2A 刻度高度一致）
+    drawYAxis(ctx1, x01, s1.h, vScale);
+    drawYAxis(ctx2, x01, s2.h, vScale);
+    drawYAxis(ctxS, x0S, ss.h, vScale);
+
+    // 跨图纵向参考线：驻波用全部波节 / 波腹位置（三图对齐），其余模式用等分网格
+    if (state.mode === "standing") {
+      drawStandingOverlay(ctx1, x01, pw1, s1.h, t, vScale, false);
+      drawStandingOverlay(ctx2, x01, pw1, s2.h, t, vScale, false);
+      if (state.showSum) drawStandingOverlay(ctxS, x0S, pwS, ss.h, t, vScale, true);
+    } else if (state.mode === "reflect") {
+      drawReflectOverlay(ctx1, x01, pw1, s1.h, false);
+      drawReflectOverlay(ctx2, x01, pw1, s2.h, false);
+      if (state.showSum) drawReflectOverlay(ctxS, x0S, pwS, ss.h, true);
+    } else {
+      drawGridLines(ctx1, x01, pw1, s1.h, 8);
+      drawGridLines(ctx2, x01, pw1, s2.h, 8);
+      if (state.showSum) drawGridLines(ctxS, x0S, pwS, ss.h, 8);
+    }
+
+    // 脉冲相遇重叠区
+    if (state.mode === "pulse" && state.showSum) drawPulseOverlap(ctxS, x0S, pwS, ss.h, t);
+
+    // 振幅高度的水平参考线（在波形后面）
+    if (state.show1) drawAmpGuides(ctx1, s1.w, s1.h, state.A * vScale, "#2563d8");
+    if (state.show2) drawAmpGuides(ctx2, s2.w, s2.h, state.A * vScale, "#e8833a");
+    if (state.showSum) drawAmpGuides(ctxS, ss.w, ss.h, sumAmp.px * vScale, "#179a6c");
+
+    if (state.show1) drawCurve(ctx1, x01, pw1, s1.h, f1, t, "#2563d8", 2.2, false, vScale);
+    if (state.show2) drawCurve(ctx2, x01, pw1, s2.h, f2, t, "#e8833a", 2.2, false, vScale);
+
+    if (state.showSum) {
+      if (state.show1) drawCurve(ctxS, x0S, pwS, ss.h, f1, t, "#2563d8", 1, true, vScale);
+      if (state.show2) drawCurve(ctxS, x0S, pwS, ss.h, f2, t, "#e8833a", 1, true, vScale);
+      drawCurve(ctxS, x0S, pwS, ss.h, fSum, t, "#179a6c", 3, false, vScale);
+    }
+
+    // 振幅高度双箭头与数值（在波形上面）
+    if (state.show1) drawAmpArrow(ctx1, s1.w, s1.h, state.A * vScale, "A = " + state.A, "#2563d8");
+    if (state.show2) drawAmpArrow(ctx2, s2.w, s2.h, state.A * vScale, "A = " + state.A, "#e8833a");
+    if (state.showSum) drawAmpArrow(ctxS, ss.w, ss.h, sumAmp.px * vScale, sumAmp.label, "#179a6c");
+
+    // 选点探针（三张图同一 x 同步显示，并在点上直接标注该点 y 坐标）
+    if (state.selX != null) {
+      var xs = state.selX;
+      var sy1 = f1(xs, t), sy2 = f2(xs, t), sys = sy1 + sy2;
+      drawSelection(ctx1, x01 + xs * pw1, s1.h, state.show1 ? sy1 : null, vScale, "#2563d8", "y₁ = " + fmtSigned(sy1), x01 + pw1);
+      drawSelection(ctx2, x01 + xs * pw1, s2.h, state.show2 ? sy2 : null, vScale, "#e8833a", "y₂ = " + fmtSigned(sy2), x01 + pw1);
+      drawSelection(ctxS, x0S + xs * pwS, ss.h, state.showSum ? sys : null, vScale, "#179a6c", "y = " + fmtSigned(sys), x0S + pwS);
+    }
+
+    syncFrameUI();
+    updateInfo();
+    updateProbe();
+  }
+
+  // ---------- 播放控制 ----------
+  function setRunning(r) {
+    state.running = r;
+    $("btnPlay").textContent = r ? "暂停" : "播放";
+  }
+
+  function stepFrame(dir) {
+    setRunning(false);
+    var total = totalFrames();
+    var idx = Math.round(state.t / DT);
+    idx = ((idx + dir) % total + total) % total;   // 首尾循环
+    state.t = idx * DT;
+    render();
+  }
+
+  function syncFrameUI() {
+    var total = totalFrames();
+    var idx = Math.round(state.t / DT) % total;
+    var slider = $("frameSlider");
+    slider.max = total - 1;
+    slider.value = idx;
+    $("frameNo").textContent = String(idx).padStart(4, "0");
+    $("frameTotal").textContent = String(total).padStart(4, "0");
+    $("timeVal").textContent = state.t.toFixed(3);
+  }
+
+  function syncAmpUI() {
+    $("amp").value = state.A;
+    $("ampVal").textContent = state.A;
+    $("ampInc").disabled = state.A >= A_MAX;
+    $("ampDec").disabled = state.A <= A_MIN;
+  }
+  function setA(v) {
+    state.A = Math.max(A_MIN, Math.min(A_MAX, Math.round(v)));
+    syncAmpUI();
+  }
+
+  // ---------- 动画循环 ----------
+  var currentView = "wave";     // wave（波的叠加）| tuner（吸管笛音准校准）
+  var last = null;
+  function loop(ts) {
+    if (last == null) last = ts;
+    var dt = (ts - last) / 1000;
+    last = ts;
+    if (dt > 0.1) dt = 0.1;
+    if (state.running) {
+      state.t += dt * state.speed;
+      var cyc = cycleSeconds();
+      while (state.t >= cyc) state.t -= cyc;
+    }
+    if (currentView === "wave") render();
+    requestAnimationFrame(loop);
+  }
+
+  // ---------- 模式切换 ----------
+  var modeTabs = { standing: $("tabStanding"), pulse: $("tabPulse"), sine: $("tabSine"), reflect: $("tabReflect") };
+  var modeCtrls = { standing: $("standingCtrls"), pulse: $("pulseCtrls"), sine: $("sineCtrls"), reflect: $("reflectionCtrls") };
+  function setMode(m) {
+    state.mode = m;
+    state.t = 0;
+    Object.keys(modeTabs).forEach(function (k) {
+      modeTabs[k].classList.toggle("active", k === m);
+      modeCtrls[k].style.display = k === m ? "" : "none";
+    });
+    render();
+  }
+  $("tabStanding").addEventListener("click", function () { setMode("standing"); });
+  $("tabPulse").addEventListener("click", function () { setMode("pulse"); });
+  $("tabSine").addEventListener("click", function () { setMode("sine"); });
+  $("tabReflect").addEventListener("click", function () { setMode("reflect"); });
+
+  // ---------- 振幅 ----------
+  $("amp").addEventListener("input", function () {
+    state.A = +this.value;
+    syncAmpUI();
+  });
+  $("ampInc").addEventListener("click", function () { setA(state.A + A_STEP); });
+  $("ampDec").addEventListener("click", function () { setA(state.A - A_STEP); });
+
+  // ---------- 驻波参数 ----------
+  $("waves").addEventListener("input", function () {
+    state.waves = +this.value;
+    $("wavesVal").textContent = this.value;
+  });
+
+  // ---------- 脉冲参数 ----------
+  $("btnPulseCancel").addEventListener("click", function () {
+    state.pulseMode = "cancel";
+    $("btnPulseCancel").classList.add("active");
+    $("btnPulseBuild").classList.remove("active");
+  });
+  $("btnPulseBuild").addEventListener("click", function () {
+    state.pulseMode = "build";
+    $("btnPulseBuild").classList.add("active");
+    $("btnPulseCancel").classList.remove("active");
+  });
+  $("sigma").addEventListener("input", function () {
+    state.sigma = +this.value;
+    $("sigmaVal").textContent = (+this.value).toFixed(2);
+    var cyc = cycleSeconds();
+    if (state.t >= cyc) state.t = state.t % cyc;
+  });
+
+  // ---------- 正弦参数 ----------
+  $("phi").addEventListener("input", function () {
+    var deg = +this.value;
+    state.phi = deg * Math.PI / 180;
+    $("phiVal").textContent = deg + "°" + (deg === 180 ? "（抵消）" : (deg === 0 ? "（增强）" : ""));
+  });
+
+  // ---------- 反射成驻波参数 ----------
+  $("btnRefFixed").addEventListener("click", function () {
+    state.reflectMode = "fixed";
+    $("btnRefFixed").classList.add("active");
+    $("btnRefFree").classList.remove("active");
+  });
+  $("btnRefFree").addEventListener("click", function () {
+    state.reflectMode = "free";
+    $("btnRefFree").classList.add("active");
+    $("btnRefFixed").classList.remove("active");
+  });
+
+  // ---------- 速度 ----------
+  function fmtSpeed(v) {
+    var s = (Math.abs(v - Math.round(v)) < 1e-9) ? v.toFixed(1) : String(Math.round(v * 100) / 100);
+    return s + "×";
+  }
+  var speedBtnEls = document.querySelectorAll("#speedBtns button");
+  function setSpeed(v) {
+    state.speed = Math.max(0, Math.min(4, Math.round(v * 100) / 100));
+    $("speed").value = state.speed;
+    $("speedVal").textContent = fmtSpeed(state.speed);
+    speedBtnEls.forEach(function (b) {
+      b.classList.toggle("active", Math.abs((+b.getAttribute("data-sp")) - state.speed) < 1e-9);
+    });
+  }
+  $("speed").addEventListener("input", function () { setSpeed(+this.value); });
+  speedBtnEls.forEach(function (b) {
+    b.addEventListener("click", function () { setSpeed(+b.getAttribute("data-sp")); });
+  });
+
+  // ---------- 显示开关 ----------
+  $("show1").addEventListener("change", function () { state.show1 = this.checked; });
+  $("show2").addEventListener("change", function () { state.show2 = this.checked; });
+  $("showSum").addEventListener("change", function () { state.showSum = this.checked; });
+  $("showNodes").addEventListener("change", function () { state.showNodes = this.checked; });
+
+  // ---------- 逐帧按钮 / 帧滑块 ----------
+  $("stepBack").addEventListener("click", function () { stepFrame(-1); });
+  $("stepFwd").addEventListener("click", function () { stepFrame(1); });
+  $("frameSlider").addEventListener("input", function () {
+    setRunning(false);
+    state.t = (+this.value) * DT;
+    render();
+  });
+
+  // 键盘 ← → 逐帧
+  document.addEventListener("keydown", function (e) {
+    if (currentView !== "wave") return;
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.key === "ArrowRight") { stepFrame(1); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { stepFrame(-1); e.preventDefault(); }
+  });
+
+  // ---------- 选点研究：在任意一张图上点击或拖动放置探针 ----------
+  function eventToFrac(cv, clientX) {
+    var rect = cv.getBoundingClientRect();
+    var pw = Math.max(100, cv.clientWidth - PAD_L - PAD_R);
+    var f = (clientX - rect.left - PAD_L) / pw;
+    return Math.min(1, Math.max(0, f));
+  }
+  var probeDrag = null;
+  [c1, c2, cSum].forEach(function (cv) {
+    cv.addEventListener("pointerdown", function (e) {
+      probeDrag = cv;
+      try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+      state.selX = eventToFrac(cv, e.clientX);
+      render();
+      e.preventDefault();
+    });
+    cv.addEventListener("pointermove", function (e) {
+      if (probeDrag !== cv) return;
+      state.selX = eventToFrac(cv, e.clientX);
+      render();
+    });
+    var endDrag = function () { if (probeDrag === cv) probeDrag = null; };
+    cv.addEventListener("pointerup", endDrag);
+    cv.addEventListener("pointercancel", endDrag);
+  });
+
+  $("btnClearProbe").addEventListener("click", function () {
+    state.selX = null;
+    render();
+  });
+
+  // ---------- 播放 / 重置 ----------
+  $("btnPlay").addEventListener("click", function () { setRunning(!state.running); });
+
+  $("btnReset").addEventListener("click", function () {
+    state.t = 0;
+    state.A = 28;
+    state.waves = 4;
+    state.sigma = 0.08;
+    state.phi = Math.PI;
+    state.pulseMode = "cancel";
+    state.reflectMode = "fixed";
+    state.speed = 1;
+    state.selX = null;
+    state.show1 = state.show2 = state.showSum = state.showNodes = true;
+
+    $("waves").value = 4; $("wavesVal").textContent = "4";
+    $("sigma").value = 0.08; $("sigmaVal").textContent = "0.08";
+    $("phi").value = 180; $("phiVal").textContent = "180°（抵消）";
+    setSpeed(1);
+    $("btnPulseCancel").classList.add("active");
+    $("btnPulseBuild").classList.remove("active");
+    $("btnRefFixed").classList.add("active");
+    $("btnRefFree").classList.remove("active");
+    $("show1").checked = $("show2").checked = $("showSum").checked = $("showNodes").checked = true;
+
+    syncAmpUI();
+    setRunning(true);
+    render();
+  });
+
+  // ---------- 顶层视图切换：波的叠加演示 / 吸管笛音准校准 ----------
+  var VIEW_TEXT = {
+    wave: ["波的叠加综合演示：驻波 · 反射 · 相消干涉",
+           "四种情形合一：反向传播的正弦波形成驻波、两列脉冲相遇时的相消 / 相长、同向正弦波随相位差的合成，以及一列波从左端传到右端、反射回来、叠加成驻波的完整过程。支持逐帧步进与一键增大振幅，波节 N 与波腹 A 均逐一标出。"],
+    tuner: ["吸管笛音准校准 · 实时音高检测",
+            "用麦克风实时检测吸管笛吹奏的音高：音准表盘显示偏离目标音的音分，音高曲线记录最近 8 秒的吹奏偏差，C 大调音名卡片可锁定目标音并试听参考音；支持一端封闭（簧片吸管笛）与两端开口两种管型。"]
+  };
+  function setView(v) {
+    currentView = v;
+    $("viewWave").classList.toggle("active", v === "wave");
+    $("viewTuner").classList.toggle("active", v === "tuner");
+    $("waveMain").style.display = v === "wave" ? "" : "none";
+    $("formulaBar").style.display = v === "wave" ? "" : "none";
+    $("tunerView").style.display = v === "tuner" ? "block" : "none";
+    $("pageTitle").textContent = VIEW_TEXT[v][0];
+    $("pageSub").textContent = VIEW_TEXT[v][1];
+    if (v === "wave") render();
+    else if (window.__tuner && window.__tuner.refresh) window.__tuner.refresh();
+  }
+  $("viewWave").addEventListener("click", function () { setView("wave"); });
+  $("viewTuner").addEventListener("click", function () { setView("tuner"); });
+
+  window.addEventListener("resize", function () { if (currentView === "wave") render(); });
+
+  syncAmpUI();
+  render();
+  requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+/* =========================================================
+   吸管笛音准校准 —— 单文件实现（整合自 straw-flute-tuner）
+   · 音高识别：YIN（累积均值归一化差分）
+   · 音高 → 音名 / 音分：十二平均律，A4 = 440 Hz
+   · 理论管长：v = 343 m/s
+       一端封闭（簧片）: f = v / (4L)
+       两端开口（吹口）: f = v / (2L)
+   ========================================================= */
+(function(){
+'use strict';
+
+/* ---------------- 小工具 ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+const $  = s => document.querySelector(s);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const V = 343; // 声速 m/s
+const SHOW_LENGTH = false;   // 是否显示管子长度（cm / mm）相关读数；改为 true 可恢复
+
+const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const SOLF  = { 0:'do', 2:'re', 4:'mi', 5:'fa', 7:'sol', 9:'la', 11:'si' };
+
+const midiToFreq = m => 440 * Math.pow(2, (m - 69) / 12);
+const freqToMidi = f => 69 + 12 * Math.log2(f / 440);
+const noteName   = m => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+const solfege    = m => { const pc = ((m % 12) + 12) % 12;
+                          return SOLF[pc] ? SOLF[pc] : '升' + SOLF[(pc + 11) % 12]; };
+
+/* ---------------- 全局状态 ---------------- */
+const S = {
+  running: false,
+  targetMode: 'auto',       // 'auto' 或 MIDI 编号
+  tube: 'closed',           // 'closed' | 'open'
+  thresh: 0.005,            // 音量门限（RMS）
+  ctx: null, sr: 48000,
+  stream: null, analyser: null, buf: null,
+  rms: 0,
+  recent: [],               // 最近 5 次频率 → 取中位数
+  lastFreq: null, lastTs: -1e9, hold: false,
+  samples: [],              // 音高曲线样本 {t, c|null}
+  now: { ts: 0, live: false }
+};
+
+function tubeLength(f){ return V / ((S.tube === 'open' ? 2 : 4) * f); } // 米
+
+/* =========================================================
+   1. YIN 音高检测
+   ========================================================= */
+const YIN = {
+  W: 1024,        // 积分窗
+  minF: 160, maxF: 2600,
+  thresh: 0.15,   // 第一处谷值阈值
+  buf: null
+};
+
+function yin(x, sr){
+  const N = x.length, W = YIN.W;
+  const maxLag = Math.min(Math.floor(sr / YIN.minF), N - W);
+  const minLag = Math.max(2, Math.floor(sr / YIN.maxF));
+  if (maxLag <= minLag + 2) return null;
+
+  if (!YIN.buf || YIN.buf.length < maxLag + 2) YIN.buf = new Float32Array(maxLag + 2);
+  const cmnd = YIN.buf;
+  cmnd[0] = 1;
+
+  let running = 0;
+  for (let tau = 1; tau <= maxLag; tau++){
+    let d = 0;
+    for (let j = 0; j < W; j++){
+      const diff = x[j] - x[j + tau];
+      d += diff * diff;
+    }
+    running += d;
+    cmnd[tau] = running > 1e-12 ? d * tau / running : 1;
+  }
+
+  // 第一处低于阈值的谷
+  let tau = -1;
+  for (let t = minLag; t <= maxLag; t++){
+    if (cmnd[t] < YIN.thresh){
+      let k = t;
+      while (k + 1 <= maxLag && cmnd[k + 1] < cmnd[k]) k++;
+      tau = k;
+      break;
+    }
+  }
+  // 没有明显谷值：退而求其次取全局最小
+  if (tau === -1){
+    let best = minLag;
+    for (let t = minLag; t <= maxLag; t++) if (cmnd[t] < cmnd[best]) best = t;
+    if (cmnd[best] < 0.30) tau = best; else return null;
+  }
+
+  // 谷值贴到边界说明真实周期落在检测范围之外（例如 150 Hz 嗡声），丢弃
+  if (tau <= minLag || tau >= maxLag) return null;
+
+  // 抛物线插值求亚采样精度
+  const y0 = cmnd[Math.max(1, tau - 1)], y1 = cmnd[tau], y2 = cmnd[Math.min(maxLag, tau + 1)];
+  let shift = 0;
+  const den = 2 * y0 - 4 * y1 + 2 * y2;
+  if (Math.abs(den) > 1e-9) shift = clamp((y0 - y2) / den, -1, 1);
+
+  const freq = sr / (tau + shift);
+  return { freq, conf: 1 - y1 };
+}
+
+function median(arr){
+  const b = arr.slice().sort((p, q) => p - q);
+  const n = b.length;
+  return n % 2 ? b[(n - 1) >> 1] : (b[n / 2 - 1] + b[n / 2]) / 2;
+}
+
+/* =========================================================
+   2. 表盘绘制（SVG）
+   ========================================================= */
+const GV = { cx: 260, cy: 294, R: 200, sweep: 60 };
+function pt(R, cents){
+  const a = (cents / 50 * GV.sweep) * Math.PI / 180;
+  return [GV.cx + R * Math.sin(a), GV.cy - R * Math.cos(a)];
+}
+function arcD(R, c0, c1){
+  const a = pt(R, c0), b = pt(R, c1);
+  return `M ${a[0].toFixed(2)} ${a[1].toFixed(2)} A ${R} ${R} 0 0 1 ${b[0].toFixed(2)} ${b[1].toFixed(2)}`;
+}
+function svgEl(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function buildGauge(){
+  const g = $('#gBase');
+  svgEl('path', { d: arcD(GV.R, -50, 50), fill:'none', stroke:'#16233a', 'stroke-width':18, 'stroke-linecap':'round' }, g);
+  svgEl('path', { d: arcD(GV.R, -50, 50), fill:'none', stroke:'url(#bandGrad)', 'stroke-width':18,
+                  'stroke-linecap':'round', opacity:'.92' }, g);
+  // 刻度
+  for (let c = -50; c <= 50; c += 12.5){
+    const major = Math.abs(c % 25) < 1e-6;
+    const p0 = pt(GV.R + 14, c), p1 = pt(GV.R + (major ? 27 : 21), c);
+    svgEl('line', { x1:p0[0], y1:p0[1], x2:p1[0], y2:p1[1],
+                    stroke: major ? 'rgba(200,220,255,.55)' : 'rgba(200,220,255,.24)',
+                    'stroke-width': major ? 2 : 1.6, 'stroke-linecap':'round' }, g);
+  }
+  // 数字
+  for (const c of [-50, -25, 0, 25, 50]){
+    const p = pt(GV.R + 46, c);
+    const t = svgEl('text', { x: p[0], y: p[1], 'text-anchor':'middle', 'dominant-baseline':'middle',
+                              class:'g-scale' }, g);
+    t.textContent = c === 0 ? '0' : (c > 0 ? '+' : '−') + Math.abs(c);
+  }
+}
+
+/* =========================================================
+   3. 目标音列表
+   ========================================================= */
+let TARGETS = [], CARD_MAP = new Map();
+const SPK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l5-4v14l-5-4H4z" fill="currentColor"/>'
+               + '<path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+function targetList(){
+  const out = [];
+  for (let m = 36; m <= 96; m++){
+    if (!((m % 12) in SOLF)) continue;      // 只列 C 大调自然音
+    const f = midiToFreq(m);
+    const L = tubeLength(f);
+    if (L >= 0.12 && L <= 0.34) out.push({ midi: m, f, L });
+  }
+  return out;
+}
+
+function buildTargets(){
+  TARGETS = targetList();
+  CARD_MAP = new Map();
+  const box = $('#targets');
+  box.innerHTML = '';
+  for (const t of TARGETS){
+    const card = document.createElement('div');
+    card.className = 'tcard';
+    card.tabIndex = 0;
+    card.dataset.midi = t.midi;
+    card.innerHTML =
+      `<span class="tc-top"><span class="tc-sol">${solfege(t.midi)}</span><span class="tc-note">${noteName(t.midi)}</span></span>` +
+      `<span class="tc-hz">${t.f.toFixed(1)} Hz</span>` +
+      (SHOW_LENGTH ? `<span class="tc-len">${(t.L * 100).toFixed(1)} cm</span>` : '') +
+      `<button class="tc-play" title="试听参考音" aria-label="试听 ${noteName(t.midi)}">${SPK_ICON}</button>`;
+    card.addEventListener('click', e => {
+      if (e.target.closest('.tc-play')){ e.stopPropagation(); playRef(t.midi); return; }
+      setTarget(t.midi);
+    });
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); setTarget(t.midi); }
+    });
+    box.appendChild(card);
+    CARD_MAP.set(t.midi, card);
+  }
+  syncTargetUI();
+}
+
+function setTarget(m){
+  S.targetMode = m;
+  syncTargetUI();
+  render();
+  drawHist(performance.now());
+}
+
+function syncTargetUI(){
+  const isAuto = S.targetMode === 'auto';
+  $('#autoBtn').classList.toggle('on', isAuto);
+  CARD_MAP.forEach((el, m) => el.classList.toggle('on', !isAuto && m === S.targetMode));
+}
+
+/* =========================================================
+   4. 参考音（试听）
+   ========================================================= */
+function ensureCtx(){
+  if (!S.ctx) S.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (S.ctx.state === 'suspended') S.ctx.resume();
+  return S.ctx;
+}
+function playRef(midi){
+  try{
+    const ctx = ensureCtx();
+    const f = midiToFreq(midi);
+    const t0 = ctx.currentTime + 0.03;
+    const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.setValueAtTime(f, t0);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.24, t0 + 0.06);
+    g.gain.setValueAtTime(0.24, t0 + 1.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.55);
+    osc.connect(g); g.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + 1.65);
+  }catch(e){ /* 无音频输出环境，忽略 */ }
+}
+
+/* =========================================================
+   5. 界面渲染
+   ========================================================= */
+const noteText = $('#noteText'), subText = $('#subText'), centsText = $('#centsText');
+const knob = $('#gKnob'), tipEl = $('#tip'), levelEl = $('#level');
+const heroState = $('#heroState'), heroTarget = $('#heroTarget'), micPill = $('#micPill');
+const startBtn = $('#startBtn'), autoBtn = $('#autoBtn');
+
+// 音分一行拆成两段（数值 / 状态词），各自着色
+const tspNum = document.createElementNS(NS, 'tspan');
+const tspLab = document.createElementNS(NS, 'tspan');
+tspLab.setAttribute('dx', '10');
+centsText.appendChild(tspNum);
+centsText.appendChild(tspLab);
+
+function statusOf(c){
+  const a = Math.abs(c);
+  if (a <= 5)  return { label: '很准',  color: '#34d399' };
+  if (a <= 12) return { label: '准',    color: '#34d399' };
+  if (a <= 30) return { label: c > 0 ? '略偏高' : '略偏低', color: c > 0 ? '#fbbf24' : '#60a5fa' };
+  return { label: c > 0 ? '偏高' : '偏低', color: c > 0 ? '#fbbf24' : '#60a5fa' };
+}
+function fmtCents(c){
+  const a = Math.abs(c);
+  if (a < 0.05) return '0.0';
+  return (c > 0 ? '+' : '−') + a.toFixed(1);
+}
+
+function setHeroState(mode, text){
+  heroState.className = 'hpill' + (mode ? ' ' + mode : '');
+  heroState.querySelector('span').textContent = text;
+}
+
+function render(){
+  const N = S.now;
+
+  // ---- 无有效音高 ----
+  if (!N || !N.live){
+    noteText.textContent = '—';
+    noteText.classList.add('idle');
+    subText.textContent = S.running ? '等待声音…' : '点击「开始检测」';
+    tspNum.textContent = '';
+    tspLab.textContent = '';
+    knob.setAttribute('transform', `translate(${GV.cx},${GV.cy - GV.R})`); // 停在 0 位
+    knob.style.color = '#64748b';
+    knob.setAttribute('opacity', '.30');
+    if (S.running) setHeroState('wait', '等待吹奏'); else setHeroState('', '未开始');
+    updateHeaderPills(false);
+    CARD_MAP.forEach(el => el.classList.remove('live'));
+    updateTip();
+    return;
+  }
+
+  // ---- 有音高 ----
+  const f = N.f, midi = N.midi, nearest = N.nearest;
+  const targetMidi = S.targetMode === 'auto' ? nearest : S.targetMode;
+  const cents = (midi - targetMidi) * 100;
+  const st = statusOf(cents);
+
+  noteText.textContent = noteName(nearest);
+  noteText.classList.remove('idle');
+  subText.textContent = `${solfege(nearest)} · ${f.toFixed(1)} Hz`;
+
+  tspNum.textContent = fmtCents(cents) + ' 音分';
+  tspNum.setAttribute('fill', st.color);
+  tspLab.textContent = '· ' + st.label;
+  tspLab.setAttribute('fill', st.color);
+
+  // 指针
+  const ang = clamp(cents, -50, 50) / 50 * GV.sweep;
+  const rad = ang * Math.PI / 180;
+  const kx = GV.cx + GV.R * Math.sin(rad), ky = GV.cy - GV.R * Math.cos(rad);
+  knob.setAttribute('transform', `translate(${kx.toFixed(2)},${ky.toFixed(2)})`);
+  knob.style.color = st.color;
+  knob.setAttribute('opacity', S.hold ? '.5' : '1');
+
+  setHeroState('on', '正在检测');
+  updateHeaderPills(true, nearest);
+  CARD_MAP.forEach((el, m) => el.classList.toggle('live', m === nearest));
+  updateTip();
+}
+
+function updateHeaderPills(live, nearest){
+  const isAuto = S.targetMode === 'auto';
+  if (isAuto){
+    heroTarget.innerHTML = live
+      ? `自动识别 · <b>${noteName(nearest)}</b> ${solfege(nearest)}`
+      : '自动识别 · 最近音';
+  } else {
+    const f = midiToFreq(S.targetMode), L = tubeLength(f) * 100;
+    heroTarget.innerHTML = `目标 <b>${noteName(S.targetMode)}</b> ${solfege(S.targetMode)} · ` +
+                           `${f.toFixed(1)} Hz` + (SHOW_LENGTH ? ` · ${L.toFixed(1)} cm` : '');
+  }
+}
+
+function updateTip(){
+  const k = S.tube === 'open' ? 2 : 4;
+  let html;
+  const live = S.now && S.now.live;
+
+  if (!live){
+    if (S.targetMode === 'auto'){
+      html = `管型：<b>${S.tube === 'open' ? '两端开口' : '一端封闭'}</b> · f = v/${k}L` +
+             (SHOW_LENGTH ? ` · 点选目标音可查看所需管长` : ` · 点选卡片可锁定目标音`);
+    } else {
+      const f = midiToFreq(S.targetMode);
+      html = SHOW_LENGTH
+        ? `目标 <b>${noteName(S.targetMode)}</b> 理论管长 <b>${(tubeLength(f) * 100).toFixed(1)} cm</b> · ` +
+          `f = 343 / (${k}·L)`
+        : `目标 <b>${noteName(S.targetMode)}</b> ${solfege(S.targetMode)} · ${f.toFixed(1)} Hz · 吹响吸管笛即可比对`;
+    }
+    setTip(html, '');
+    return;
+  }
+
+  const { f, midi, nearest } = S.now;
+  const targetMidi = S.targetMode === 'auto' ? nearest : S.targetMode;
+  const Lnow = tubeLength(f) * 1000;                             // mm
+  const Ltar = tubeLength(midiToFreq(targetMidi)) * 1000;        // mm
+  const st = midi - targetMidi;                                  // 半音差
+
+  const centsRel = (midi - targetMidi) * 100;
+
+  if (S.targetMode !== 'auto'){
+    const d = Lnow - Ltar;                                       // >0：当前太长，需剪短
+    const semis = `${st > 0 ? '+' : '−'}${Math.abs(st).toFixed(1)} 个半音`;
+
+    if (Math.abs(st) <= 0.55 && Math.abs(centsRel) <= 12){
+      // 已对上目标
+      html = SHOW_LENGTH
+        ? `已对准目标 <b>${noteName(targetMidi)}</b> · 当前推算管长 <b>${(Lnow / 10).toFixed(1)} cm</b>`
+        : `已对准目标 <b>${noteName(targetMidi)}</b> · 音准在准区内`;
+      setTip(html, '');
+    } else if (Math.abs(st) <= 6 && (!SHOW_LENGTH || Math.abs(d) <= 160)){
+      // 同一根吸管剪/补就能救回来
+      html = SHOW_LENGTH
+        ? `${st > 0 ? '偏高' : '偏低'} ${semis} → 吸管需<b>${d > 0 ? '剪短' : '加长'}约 ${Math.abs(d).toFixed(0)} mm</b>`
+        : `${st > 0 ? '偏高' : '偏低'} ${semis} → 吸管需<b>${st > 0 ? '剪短' : '加长'}一点</b>`;
+      setTip(html, 'warn');
+    } else {
+      html = `${st > 0 ? '偏高' : '偏低'} ${semis} → 相差过多，建议换一根吸管`;
+      setTip(html, 'warn');
+    }
+    return;
+  }
+
+  html = SHOW_LENGTH
+    ? `推算管长 <b>${(Lnow / 10).toFixed(1)} cm</b>（${noteName(nearest)} · f = 343/${k}L）`
+    : `当前 <b>${noteName(nearest)}</b> ${solfege(nearest)} · ${f.toFixed(1)} Hz（A4 = 440 Hz）`;
+  setTip(html, '');
+}
+
+function setTip(html, cls){
+  tipEl.innerHTML = html;
+  tipEl.className = 'tip' + (cls ? ' ' + cls : '');
+}
+
+/* =========================================================
+   6. 音高曲线（canvas）
+   ========================================================= */
+const histCv = $('#hist'), histCtx = histCv.getContext('2d');
+let HW = 600, HH = 146, HDPR = 1;
+
+function sizeHist(){
+  const r = histCv.getBoundingClientRect();
+  if (r.width < 10 || r.height < 10) return;
+  HDPR = Math.min(window.devicePixelRatio || 1, 2);
+  HW = r.width; HH = r.height;
+  histCv.width  = Math.round(HW * HDPR);
+  histCv.height = Math.round(HH * HDPR);
+  histCtx.setTransform(HDPR, 0, 0, HDPR, 0, 0);
+}
+
+function pushSample(t, c){
+  S.samples.push({ t, c });
+  const cut = t - 9500;
+  while (S.samples.length && S.samples[0].t < cut) S.samples.shift();
+}
+
+const SPAN = 8000;
+function drawHist(now){
+  const ctx = histCtx, W = HW, H = HH;
+  ctx.clearRect(0, 0, W, H);
+
+  const padL = 42, padR = 12, padT = 10, padB = 12;
+  const x0 = padL, x1 = W - padR, y0 = padT, y1 = H - padB;
+  const yOf = c => y0 + (1 - (clamp(c, -50, 50) + 50) / 100) * (y1 - y0);
+  const t0 = now - SPAN;
+  const xOf = t => x1 - (now - t) / SPAN * (x1 - x0);
+
+  // 网格
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,.055)';
+  ctx.lineWidth = 1;
+  [50, 25, -25, -50].forEach(c => {
+    const y = Math.round(yOf(c)) + .5;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+  });
+
+  // ±12 音分准区
+  ctx.fillStyle = 'rgba(52,211,153,.10)';
+  ctx.fillRect(x0, yOf(12), x1 - x0, yOf(-12) - yOf(12));
+
+  // 0 线
+  ctx.strokeStyle = 'rgba(52,211,153,.45)';
+  ctx.setLineDash([4, 6]);
+  const yc = Math.round(yOf(0)) + .5;
+  ctx.beginPath(); ctx.moveTo(x0, yc); ctx.lineTo(x1, yc); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Y 轴标签
+  ctx.fillStyle = 'rgba(139,160,191,.92)';
+  ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  [[50, '+50'], [25, '+25'], [0, '0'], [-25, '−25'], [-50, '−50']].forEach(([c, lab]) => {
+    ctx.fillText(lab, x0 - 8, yOf(c));
+  });
+
+  // 曲线
+  const sm = S.samples;
+  let last = null;
+  ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (let i = 0; i < sm.length; i++){
+    const b = sm[i];
+    if (b.c === null || b.t < t0){ if (b.c !== null) last = null; continue; }
+    if (last && b.t - last.t <= 420){
+      const c0 = clamp(last.c, -50, 50), c1 = clamp(b.c, -50, 50);
+      if (Math.abs(c1 - c0) <= 40){
+        const mid = (c0 + c1) / 2;
+        ctx.strokeStyle = Math.abs(mid) <= 12 ? '#34d399' : (mid > 0 ? '#fbbf24' : '#60a5fa');
+        ctx.beginPath(); ctx.moveTo(xOf(last.t), yOf(c0)); ctx.lineTo(xOf(b.t), yOf(c1)); ctx.stroke();
+      }
+    }
+    last = b;
+  }
+
+  // 曲线头部圆点
+  if (last && now - last.t < 400){
+    const lc = clamp(last.c, -50, 50);
+    ctx.beginPath();
+    ctx.arc(xOf(last.t), yOf(lc), 3.6, 0, Math.PI * 2);
+    ctx.fillStyle = Math.abs(lc) <= 12 ? '#34d399' : (lc > 0 ? '#fbbf24' : '#60a5fa');
+    ctx.fill();
+  }
+
+  // 空状态提示
+  const hasValid = sm.some(p => p.c !== null && p.t >= t0);
+  if (!hasValid){
+    const txt = S.running ? '吹响吸管笛，音高曲线会出现在这里' : '点击「开始检测」后显示音高曲线';
+    ctx.font = '13px -apple-system, "PingFang SC", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(txt).width;
+    const cxh = (x0 + x1) / 2, cyh = (y0 + y1) / 2;
+    ctx.fillStyle = 'rgba(8,16,28,.82)';
+    ctx.fillRect(cxh - tw / 2 - 10, cyh - 11, tw + 20, 22);
+    ctx.fillStyle = 'rgba(110,135,166,.95)';
+    ctx.fillText(txt, cxh, cyh);
+  }
+  ctx.restore();
+}
+
+/* =========================================================
+   7. 麦克风分析与主循环
+   ========================================================= */
+let lastT = 0, rafId = 0;
+
+function analyse(ts){
+  const buf = S.buf;
+  S.analyser.getFloatTimeDomainData(buf);
+
+  let sum = 0;
+  for (let i = 0; i < buf.length; i++){ const v = buf[i]; sum += v * v; }
+  S.rms = Math.sqrt(sum / buf.length);
+
+  // 音量条
+  const pct = clamp(Math.sqrt(S.rms * 14) * 100, 0, 100);
+  levelEl.style.width = pct.toFixed(1) + '%';
+
+  let f = null;
+  if (S.rms > S.thresh){
+    const r = yin(buf, S.sr);
+    if (r && r.freq >= 155 && r.freq < 2600) f = r.freq;
+  }
+
+  if (f !== null){
+    S.recent.push(f);
+    if (S.recent.length > 5) S.recent.shift();
+    S.lastFreq = median(S.recent);
+    S.lastTs = ts;
+    S.hold = false;
+  } else if (S.lastFreq !== null && ts - S.lastTs < 260){
+    S.hold = true;                        // 短暂保持，避免指针抖动
+  } else {
+    S.lastFreq = null; S.recent.length = 0; S.hold = false;
+  }
+
+  // 组装本帧结果
+  const live = S.lastFreq !== null;
+  const N = { ts, live, f: S.lastFreq, midi: 0, nearest: 0, cNear: 0, cents: 0 };
+  if (live){
+    N.midi = freqToMidi(S.lastFreq);
+    N.nearest = Math.round(N.midi);
+    N.cNear = (N.midi - N.nearest) * 100;
+    const tgt = S.targetMode === 'auto' ? N.nearest : S.targetMode;
+    N.cents = (N.midi - tgt) * 100;          // 与表盘一致：相对“当前目标音”
+  }
+  S.now = N;
+
+  render();
+  pushSample(ts, (live && !S.hold) ? N.cents : null);
+  drawHist(ts);
+}
+
+function loop(ts){
+  if (!S.running) return;
+  rafId = requestAnimationFrame(loop);
+  if (ts - lastT < 32) return;          // ~30 fps
+  lastT = ts;
+  analyse(ts);
+}
+
+function setMicPill(on, text){
+  micPill.classList.toggle('on', on);
+  micPill.querySelector('span').textContent = text;
+}
+
+async function start(){
+  if (S.running) return;
+  setTip('正在请求麦克风权限…', '');
+  try{
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      const err = new Error('mediaDevices unavailable'); err.name = 'SecurityError'; throw err;
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+    });
+
+    const ctx = ensureCtx();
+    await ctx.resume();
+    S.sr = ctx.sampleRate;
+
+    const src = ctx.createMediaStreamSource(stream);
+    // 两级 100 Hz 高通：压掉空调、电源带来的低频嗡声，让 160 Hz 以上的乐音更干净
+    const hp1 = ctx.createBiquadFilter(); hp1.type = 'highpass'; hp1.frequency.value = 100; hp1.Q.value = 0.707;
+    const hp2 = ctx.createBiquadFilter(); hp2.type = 'highpass'; hp2.frequency.value = 100; hp2.Q.value = 0.707;
+    const an = ctx.createAnalyser();
+    an.fftSize = 4096;
+    an.smoothingTimeConstant = 0;
+    src.connect(hp1); hp1.connect(hp2); hp2.connect(an);   // 不接 destination，避免回授
+
+    S.stream = stream; S.analyser = an;
+    S.buf = new Float32Array(an.fftSize);
+    S.running = true;
+    S.lastFreq = null; S.recent.length = 0; S.samples.length = 0;
+    S.now = { ts: 0, live: false };
+    S.lastTs = -1e9;
+
+    startBtn.textContent = '停止检测';
+    startBtn.classList.add('stop');
+    setMicPill(true, `麦克风已开启 · ${Math.round(S.sr / 1000) || (S.sr / 1000).toFixed(1)} kHz`);
+
+    lastT = 0;
+    rafId = requestAnimationFrame(loop);
+    render();
+    drawHist(performance.now());
+  }catch(e){
+    const n = e && e.name;
+    let msg;
+    if (n === 'NotAllowedError' || n === 'SecurityError'){
+      msg = '无法使用麦克风：请在浏览器地址栏允许麦克风权限后重试。' +
+            (location.protocol === 'file:' ? ' 若仍被拒绝，请双击「启动.command」用 localhost 打开。' : '');
+    } else if (n === 'NotFoundError'){
+      msg = '没有找到可用的麦克风设备，请检查麦克风是否已连接。';
+    } else if (n === 'NotReadableError'){
+      msg = '麦克风被其他程序占用，请关闭其他正在使用麦克风的程序后重试。';
+    } else {
+      msg = '无法打开麦克风（' + (n || '未知错误') + '）。建议使用 Chrome / Edge 浏览器打开本页面。';
+    }
+    setTip(msg, 'err');
+    setMicPill(false, '麦克风未开启');
+    setHeroState('', '未开始');
+  }
+}
+
+function stop(){
+  if (!S.running) return;
+  S.running = false;
+  cancelAnimationFrame(rafId);
+  if (S.stream){ S.stream.getTracks().forEach(t => t.stop()); S.stream = null; }
+  S.lastFreq = null; S.recent.length = 0; S.hold = false;
+  S.now = { ts: 0, live: false };
+  levelEl.style.width = '0%';
+  startBtn.textContent = '开始检测';
+  startBtn.classList.remove('stop');
+  setMicPill(false, '麦克风未开启');
+  render();
+  drawHist(performance.now());
+}
+
+/* =========================================================
+   8. 布局与事件绑定
+   ========================================================= */
+function layoutGauge(){
+  const box = $('.gauge-box'), wrap = $('#gaugeWrap');
+  const bw = box.clientWidth, bh = box.clientHeight;
+  if (bw < 10 || bh < 10) return;
+  const ratio = 520 / 304;
+  const w = Math.min(bw, bh * ratio);
+  wrap.style.width  = Math.floor(w) + 'px';
+  wrap.style.height = Math.floor(w / ratio) + 'px';
+}
+
+function refresh(){
+  layoutGauge();
+  sizeHist();
+  drawHist(performance.now());
+}
+
+function bind(){
+  startBtn.addEventListener('click', () => S.running ? stop() : start());
+
+  autoBtn.addEventListener('click', () => {
+    S.targetMode = 'auto';
+    syncTargetUI(); render(); drawHist(performance.now());
+  });
+
+  $('#tubeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tube]');
+    if (!b || b.dataset.tube === S.tube) return;
+    S.tube = b.dataset.tube;
+    [...document.querySelectorAll('#tubeSeg button')].forEach(x => x.classList.toggle('on', x === b));
+    buildTargets();
+    if (S.targetMode !== 'auto' && !TARGETS.some(t => t.midi === S.targetMode)) S.targetMode = 'auto';
+    syncTargetUI(); render(); drawHist(performance.now());
+  });
+
+  const sens = $('#sens');
+  const applySens = () => {
+    const v = +sens.value;                                   // 1..20
+    S.thresh = 0.02 * Math.pow(0.0008 / 0.02, (v - 1) / 19); // 0.02 → 0.0008
+  };
+  sens.addEventListener('input', applySens);
+  applySens();
+
+  const ro = new ResizeObserver(() => {
+    layoutGauge(); sizeHist(); drawHist(performance.now());
+  });
+  ro.observe($('.gauge-box'));
+  ro.observe(histCv);
+}
+
+/* ---------------- 启动 ---------------- */
+buildGauge();
+buildTargets();
+bind();
+layoutGauge();
+sizeHist();
+render();
+drawHist(performance.now());
+
+/* ---------------- 调试 / 自检接口 ----------------
+   在浏览器控制台可用：
+     __tuner.feed(880)        // 模拟检测到 880 Hz（跳过麦克风）
+     __tuner.feed(null)       // 模拟无声
+     __tuner.sim(880, 1, 7500) // 模拟 8 秒内以 880 Hz 连续吹奏（用于看曲线）
+-------------------------------------------------------------------- */
+function feed(freq, ts){
+  ts = ts || performance.now();
+  S.running = true;
+  if (freq === null || freq === undefined){
+    S.lastFreq = null; S.hold = false;
+    S.now = { ts, live: false };
+  } else {
+    S.recent.push(freq);
+    if (S.recent.length > 5) S.recent.shift();
+    S.lastFreq = median(S.recent);
+    const midi = freqToMidi(S.lastFreq), nearest = Math.round(midi);
+    const tgt = S.targetMode === 'auto' ? nearest : S.targetMode;
+    S.now = { ts, live: true, f: S.lastFreq, midi, nearest,
+              cNear: (midi - nearest) * 100, cents: (midi - tgt) * 100 };
+  }
+  render();
+  pushSample(ts, S.now.live ? S.now.cents : null);
+  drawHist(ts);
+  return S.now;
+}
+function sim(freq, semitoneDrift, durationMs){
+  const now = performance.now();
+  const n = 60, dt = (durationMs || 7000) / n;
+  for (let i = 0; i <= n; i++){
+    const t = now - (durationMs || 7000) + i * dt;
+    const drift = (semitoneDrift || 0) * (1 - i / n);   // 从偏移逐渐吹准
+    feed(freq * Math.pow(2, drift / 12), t);
+  }
+  return feed(freq, now);
+}
+window.__tuner = { state: S, feed, sim, setTarget, midiToFreq, noteName, solfege, tubeLength, refresh };
+
+})();
+</script>
+</body>
+</html>
