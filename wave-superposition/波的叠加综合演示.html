@@ -389,7 +389,7 @@
         <button id="btnRefFixed" class="active cancel">固定端·反相</button>
         <button id="btnRefFree" class="build">自由端·同相</button>
       </div>
-      <div class="hint" style="margin-top:8px">一列波从左端发出向右传播（波前 x = vt），到达右端后反射向左传播；反射波前向左扫过，叠加区逐段扩大，最终整段成为驻波。固定端反射相位反相 π（右端恒为波节），自由端反射相位不变（右端为波腹）。</div>
+      <div class="hint" style="margin-top:8px">一列波从左端发出向右传播（波前 x = vt），到达右端后反射向左传播；反射波前向左扫过，叠加区逐段扩大，最终整段成为驻波。固定端反射相位反相 π：右端 x = L 被钉在基线上（图中钉帽处），任意时刻 y₁ + y₂ = 0，恒为波节 N9——上两图是拆开的分量，单独看墙点仍随波起伏、两者等大反向；自由端反射相位不变，右端为波腹 A9。</div>
     </div>
 
     <div class="ctl">
@@ -485,7 +485,7 @@
       <ul>
         <li><b>叠加原理：</b>两列波相遇时，任一点的位移等于两列波单独引起位移的<b>代数和</b> y = y₁ + y₂；相遇后两波仍按各自原有特性继续传播。</li>
         <li><b>驻波：</b>反向传播的两列相干波叠加，波形不传播、只在原地伸缩。每个波节 <b>N</b> 位于 x = m·λ/2（振幅恒为 0），每个波腹 <b>A</b> 位于 x = (m+½)·λ/2（振幅 2A）；相邻波节间距 λ/2，相邻波节与波腹间距 λ/4。图中 N1…、A1… 全部逐一标出。驻波模式下波长在屏幕上固定（λ = 128 px，窄屏 64 px），波节每隔固定距离 λ/2 出现一个：增大 n 不会压缩波形，而是按此间距向右延伸并新增节点，超出面板宽度时三条轨道可同步横向滚动。</li>
-        <li><b>反射成驻波（波的反射过程）：</b>一列正弦波从左端发出向右传播，波前位置 x = vt（此时只有入射波 y₁）；到达右端反射后，反射波 y₂ 向左传播，波前由右向左扫过（此时入射波与反射波在右半段重叠叠加）。随着反射波前扫过整段，叠加后的波形由行波逐渐变为稳定的驻波：固定端反射相位反相 π，右端恒为波节（N9），左端也是波节（N1）；自由端反射相位不变，右端成为波腹（A9）。可切换固定端 / 自由端对比，并用帧滑块逐帧观察“反射 — 叠加 — 成驻波”的全过程。</li>
+        <li><b>反射成驻波（波的反射过程）：</b>一列正弦波从左端发出向右传播，波前位置 x = vt（此时只有入射波 y₁）；到达右端反射后，反射波 y₂ 向左传播，波前由右向左扫过（此时入射波与反射波在右半段重叠叠加）。随着反射波前扫过整段，叠加后的波形由行波逐渐变为稳定的驻波：固定端反射相位反相 π，右端恒为波节（N9），左端也是波节（N1）；自由端反射相位不变，右端成为波腹（A9）。可切换固定端 / 自由端对比，并用帧滑块逐帧观察“反射 — 叠加 — 成驻波”的全过程。固定端模式下右端 x = L 的墙点在三张图上都画了深色“钉帽”：合成位移 y = y₁ + y₂ 任意时刻恒为 0（钉在基线上、终点不离开基线）；上两图里的 y₁、y₂ 是拆开的分量，它们在墙点始终等大反向。</li>
         <li><b>相消 / 相长：</b>振幅相同、相位相反（φ = 180°）时 y₂ = −y₁，合成位移处处为 0（相消）；同相（φ = 0°）时合成振幅为 2A（相长）；一般地合成振幅为 2A|cos(φ/2)|。</li>
         <li><b>跨图坐标对应：</b>三张图共用同一横向位置轴（同一 x 在三图上竖直对齐）与同一纵向刻度（左侧纵轴 +2A / +A / 0 / −A / −2A 高度一致）。驻波与反射模式中每个波节 N、波腹 A 的竖直参考线在三张图上贯通，可直接看出波节处两列分波恰好反相（y₂ = −y₁）、合成位移为 0；正弦 / 脉冲模式以等分竖直网格线对应位置。</li>
         <li><b>选点研究：</b>在任意一张图上点击或拖动即可放置探针（三图同一位置同步显示竖线与波形上的点），每个点旁直接标注该点的 y 坐标（y₁、y₂、y）；下方「选点研究」面板同时读出位置 x、y₁、y₂、合成位移 y，并给出驻波该点的振幅与波节 / 波腹归属，播放或逐帧步进时读数同步更新；点「清除选点」取消。</li>
@@ -1002,6 +1002,7 @@
     ctx.strokeStyle = "#bcc4d0";
     ctx.lineWidth = 1;
     for (var q = 34; q < h - 10; q += 9) {
+      if (!free && Math.abs(q - 6 - h / 2) < 16) continue;   // 固定端：给钉帽留出缺口
       ctx.beginPath();
       ctx.moveTo(wx + 2, q);
       ctx.lineTo(wx + 8, q - 6);
@@ -1011,7 +1012,7 @@
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#6b7686";
-    ctx.fillText(free ? "自由端" : "固定端", wx + 4, h - 11);
+    ctx.fillText(free ? "自由端" : (showLabels ? "固定端·钉住" : "固定端"), wx + 4, h - 11);
 
     if (!state.showNodes) { ctx.restore(); return; }
     ctx.font = "600 " + (pw < 460 ? 8 : 10) + "px -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif";
@@ -1056,6 +1057,29 @@
         drawLabel(ctx, "A" + (i + 1), px, h - 4, x0, pw);
       }
     }
+    ctx.restore();
+  }
+
+  // 固定端：在右端 x = L 的基线上画一枚“钉帽”，表示该点被钉住（合成位移恒为 0，波形终点不离开基线）
+  function drawWallPin(ctx, x0, pw, h) {
+    var wx = x0 + pw, y0 = h / 2;
+    ctx.save();
+    // 白底圆 + 深色钉帽
+    ctx.beginPath();
+    ctx.arc(wx, y0, 5.6, 0, Math.PI * 2);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(wx, y0, 3.8, 0, Math.PI * 2);
+    ctx.fillStyle = "#25324a";
+    ctx.fill();
+    // 两侧夹臂
+    ctx.strokeStyle = "#25324a";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(wx - 10, y0); ctx.lineTo(wx - 5.4, y0);
+    ctx.moveTo(wx + 5.4, y0); ctx.lineTo(wx + 10, y0);
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -1112,14 +1136,14 @@
         ? "y₂ = −A sin(ω(t − (2L−x)/v))，右端固定端反射：相位反相 π，反射端合成位移恒为 0"
         : "y₂ = +A sin(ω(t − (2L−x)/v))，右端自由端反射：相位不变，反射端合成振幅为 2A";
       $("eqSum").textContent = fixed
-        ? "y = y₁ + y₂：反射波前向左推进，叠加区逐段扩大，最终整段成为右端为波节的驻波"
+        ? "y = y₁ + y₂：固定端 x = L 被钉在基线上（y ≡ 0），叠加区逐段扩大，最终整段成为右端为波节的驻波"
         : "y = y₁ + y₂：反射波前向左推进，叠加区逐段扩大，最终整段成为右端为波腹的驻波";
       $("nodeInfo").textContent = fixed
         ? "稳态：9 个波节（N1–N9，右端为 N9）、8 个波腹（A1–A8）；相邻波节间距 λ/2"
         : "稳态：9 个波腹（A1–A9，右端为 A9）、8 个波节（N1–N8）；相邻波节间距 λ/2";
       $("fb1").textContent = "y₁ = A sin(ω(t − x/v))　入射波（向右）";
       $("fb2").textContent = fixed ? "y₂ = −A sin(ω(t − (2L−x)/v))　反射波（反相，向左）" : "y₂ = +A sin(ω(t − (2L−x)/v))　反射波（同相，向左）";
-      $("fb3").textContent = "y = y₁ + y₂　右端反射后叠加成驻波";
+      $("fb3").textContent = fixed ? "y = y₁ + y₂　固定端：x = L 处 y ≡ 0（钉住）" : "y = y₁ + y₂　右端反射后叠加成驻波";
       $("ampNote").textContent = "入射波与反射波振幅均为 A = " + state.A + "，稳态驻波最大振幅 2A = " + (2 * state.A);
     } else {
       var deg = Math.round(state.phi * 180 / Math.PI);
@@ -1197,6 +1221,7 @@
         cls = "，稳态时是波腹 <b>A" + aIdx + "</b>（振幅最大）";
       }
       extra = '<div class="probe-note">反射成驻波：' + phaseTxt + '；稳态后该点振幅 = <b>' + envR.toFixed(1) + '</b>' + cls + '。</div>';
+      if (fx && x > 0.995) extra += '<div class="probe-note">固定端被钉住（图中墙点上的深色钉帽）：任意时刻 y = y₁ + y₂ = 0，波形终点始终不离开基线。</div>';
     } else if (state.mode === "sine") {
       var deg = Math.round(state.phi * 180 / Math.PI);
       var amp = 2 * state.A * Math.abs(Math.cos(state.phi / 2));
@@ -1271,6 +1296,13 @@
     if (state.show1) drawAmpArrow(ctx1, s1.w, s1.h, state.A * vScale, "A = " + state.A, "#2563d8");
     if (state.show2) drawAmpArrow(ctx2, s2.w, s2.h, state.A * vScale, "A = " + state.A, "#e8833a");
     if (state.showSum) drawAmpArrow(ctxS, ss.w, ss.h, sumAmp.px * vScale, sumAmp.label, "#179a6c");
+
+    // 固定端：三张图的右端墙点都画上“钉帽”——该点合成位移恒为 0，被钉在基线上
+    if (state.mode === "reflect" && state.reflectMode === "fixed") {
+      if (state.show1) drawWallPin(ctx1, x01, pw1, s1.h);
+      if (state.show2) drawWallPin(ctx2, x01, pw1, s2.h);
+      if (state.showSum) drawWallPin(ctxS, x0S, pwS, ss.h);
+    }
 
     // 选点探针（三张图同一 x 同步显示，并在点上直接标注该点 y 坐标）
     if (state.selX != null) {
